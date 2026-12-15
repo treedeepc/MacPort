@@ -21,7 +21,7 @@ $zip="C:\Program Files\7-Zip\7z.exe"
 New-Item -ItemType Directory -Path dist -Force | Out-Null
 $hashes=foreach($arch in 'x64','x86'){
  foreach($edition in 'Lite','Full'){
-  $file="MacPort-0.6.1-$arch-$edition.exe"
+  $file="MacPort-0.6.2-$arch-$edition.exe"
   $path="dist/$file"
   $flags=@("-DARCH=$arch")
   if($edition -eq 'Full'){$flags+='-DFULL'}
@@ -37,6 +37,9 @@ $hashes=foreach($arch in 'x64','x86'){
   if($LASTEXITCODE){throw "Extraction failed $file"}
   $sources=Get-ChildItem -LiteralPath $verify -File -Recurse | Where-Object Extension -in '.zip','.7z','.tar','.gz','.cs','.c','.cpp','.h','.hpp','.sh','.ps1','.py','.rc','.nsi','.nsh','.xaml'
   if($sources){throw "Unexpected source or archive in $file : $($sources.Name)"}
+  foreach($notice in @(@("LICENSE","LICENSE.txt"),@("docs/licenses/LGPL-2.1.txt","LGPL-2.1.txt"),@("docs/EULA.txt","EULA.txt"),@("deps/WinFsp-License.txt","WinFsp-License.txt"),@("deps/7-Zip-License.txt","7-Zip-License.txt"),@("third_party/apfs-fuse/LICENSE","APFS-License.txt"))){
+   if((Get-FileHash $notice[0]).Hash -ne (Get-FileHash (Join-Path $verify $notice[1])).Hash){throw "License mismatch in $file : $($notice[1])"}
+  }
   $ndp=Join-Path $verify '$PLUGINSDIR\ndp48.exe'
   foreach($helper in 'CloseMacPort.exe','FetchRuntime.exe'){
    $extracted=Join-Path $verify ('$PLUGINSDIR\'+$helper)

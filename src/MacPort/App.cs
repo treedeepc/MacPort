@@ -311,7 +311,7 @@ partial class App {
    var box=NewDialog(T("About"));
    var panel=new StackPanel{Margin=new Thickness(28,22,28,22)};
    panel.Children.Add(new TextBlock{Text="MacPort",FontSize=23,FontWeight=FontWeights.Bold});
-   panel.Children.Add(new TextBlock{Text="TreeDeep   ·   "+Btn("About").Content.ToString(),Margin=new Thickness(0,4,0,18)});
+   panel.Children.Add(new TextBlock{Text="© 2026 TreeDeep   ·   GPL-3.0-only   ·   "+Btn("About").Content.ToString(),Margin=new Thickness(0,4,0,18)});
    panel.Children.Add(new Separator());
    panel.Children.Add(new TextBlock{Text="WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos",Margin=new Thickness(0,16,0,6)});
    var link=new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("https://github.com/winfsp/winfsp"));

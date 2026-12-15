@@ -1,4 +1,4 @@
-# MacPort 0.6.1 · macOS File Systems for Windows
+# MacPort 0.6.2 · macOS File Systems for Windows
 
 [English](README.md) · **简体中文**
 
@@ -8,7 +8,7 @@ TreeDeep 出品。此版本为本机开发的 x86 / x64 测试版。APFS 可尝�
 
 点击侧栏底部的齿轮或右键托盘图标选择「设置」。语言默认跟随 Windows 显示语言，未匹配时使用英语。切换语言后，托盘菜单、各盘符子菜单和悬停提示会立即同步。外观可跟随系统或指定浅色、深色。开机自启默认关闭，开启后登录当前 Windows 账户时在托盘启动。托盘「关于 MacPort」或侧栏版本号可查看版本信息。
 
-支持简体中文、繁體中文、English、Español、Français、Deutsch、Português、Русский、日本語、한국어、العربية 和 हिन्दी。阿拉伯语界面从右向左排列，路径、盘符和容量单位保留从左向右的顺序。安装向导、许可协议与隐私政策目前为简体中文。界面文案来自 `src/MacPort/Languages.txt`，构建时嵌入程序。
+支持简体中文、繁體中文、English、Español、Français、Deutsch、Português、Русский、日本語、한국어、العربية 和 हिन्दी。阿拉伯语界面从右向左排列，路径、盘符和容量单位保留从左向右的顺序。安装向导、许可说明与隐私政策目前为简体中文，安装包还附有英文 GPL 原文。界面文案来自 `src/MacPort/Languages.txt`，构建时嵌入程序。
 
 ## 在本机使用
 
@@ -87,14 +87,17 @@ bash scripts/native.sh x64
 
 执行 `.\scripts\test.ps1` 检查 x86 和 x64 的目录读取、托盘、双盘挂载及卸载。打包生成辅助程序后，执行 `.\tests\Upgrade.ps1` 检查升级退出。测试需要至少两个空闲盘符。
 
-## 第三方组件
-
-MacPortReader 的 C++ 源码按 GPL-2.0-or-later 提供。项目使用的 [apfs-fuse](https://github.com/sgan81/apfs-fuse/tree/66b86bd525e8cb90f9012543be89b1f092b75cf3) 源码和[许可文件](third_party/apfs-fuse/LICENSE)位于 third_party/apfs-fuse，Windows 构建适配见 [native.sh](scripts/native.sh)。
-
-[WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos。7-Zip 和 WinFsp 分别适用各自的许可。第三方组件的许可范围以各组件随附的许可文件为准。
-
 ## 许可
 
-详见 [LICENSE](LICENSE)。TreeDeep 暂保留 Windows 主程序及其他自有材料的权利。测试版使用条款见[最终用户许可协议](docs/EULA.txt)。MacPortReader 的 C++ 源码适用 GPL-2.0-or-later，第三方组件保留各自许可。
+Copyright © 2026 TreeDeep。自 0.6.2 起，MacPort 自有代码和项目自有材料（包括 Windows 客户端、MacPortReader、安装程序和构建脚本）采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，**GPL-3.0-only**）。您可以依照该许可使用、修改和再分发 MacPort，包括收费分发。在适用法律允许的范围内，本软件不提供担保。
 
-**分发前请确认 WinFsp 授权。** 当前主程序保留权利，不能依赖 [WinFsp 的自由及开源软件例外条款](docs/licenses/WinFsp-License.txt)。分发链接 WinFsp 的程序或捆绑其安装包前，请先确认具备相应授权。另见 [7-Zip 许可](docs/licenses/7-Zip-License.txt)。
+[0.6.2 对应源码与构建脚本](https://github.com/treedeepc/MacPort/tree/v0.6.2) · [安装许可说明](docs/EULA.txt)
+
+### 第三方组件
+
+各组件保留原有许可。在线分发二进制版本时，请在下载处同时提供等效的完整对应源码获取方式，不另收源码费用。请保留适用的许可声明，并提供构建该版本所需的修改。
+
+- [apfs-fuse](https://github.com/sgan81/apfs-fuse/tree/66b86bd525e8cb90f9012543be89b1f092b75cf3) 适用其[许可文件](third_party/apfs-fuse/LICENSE)和各源码文件中的声明。Windows 构建适配见 [native.sh](scripts/native.sh)。
+- [WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos。[WinFsp 2.2 源码](https://github.com/winfsp/winfsp/tree/v2.2) · [GPLv3 和附条件的 FLOSS 例外](docs/licenses/WinFsp-License.txt)。
+- MacPort 使用 [7-Zip](https://www.7-zip.org/) 的 7z.dll，主要采用 [GNU LGPL](docs/licenses/LGPL-2.1.txt)，部分代码适用 [BSD 和 unRAR 条款](docs/licenses/7-Zip-License.txt)。[7-Zip 26.06 源码](https://github.com/ip7z/7zip/tree/26.06)。
+- Microsoft .NET Framework 4.8 适用微软的许可条款。轻量版按需下载，完整版包含离线安装程序。

@@ -3,7 +3,7 @@
 #include <fcntl.h>
 #include <io.h>
 #endif
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
 #include <ApfsLib/Device.h>
 #include <ApfsLib/ApfsContainer.h>
 #include <ApfsLib/ApfsVolume.h>

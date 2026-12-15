@@ -1,4 +1,4 @@
-# MacPort 0.6.1 · macOS File Systems for Windows
+# MacPort 0.6.2 · macOS File Systems for Windows
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -30,7 +30,7 @@ With multiple APFS partitions mounted, each drive has a submenu for opening it, 
 
 Open **Settings** from the sidebar gear or the tray. The app follows the Windows display language by default and falls back to English. Changing the language immediately updates the tray menu, drive submenus and tooltip. Choose the system theme, light mode or dark mode. Startup at sign-in is off by default. Enabling it starts MacPort in the tray for the current Windows account.
 
-The 12 interface languages are English, 简体中文, 繁體中文, Español, Français, Deutsch, Português, Русский, 日本語, 한국어, العربية and हिन्दी. Arabic uses a right-to-left layout while paths, drive letters and capacity units retain their left-to-right order. The installer, [EULA](docs/EULA.txt) and [privacy policy](docs/Privacy.txt) are currently in Simplified Chinese. Translations are embedded from [Languages.txt](src/MacPort/Languages.txt).
+The 12 interface languages are English, 简体中文, 繁體中文, Español, Français, Deutsch, Português, Русский, 日本語, 한국어, العربية and हिन्दी. Arabic uses a right-to-left layout while paths, drive letters and capacity units retain their left-to-right order. The installer, [license notice](docs/EULA.txt) and [privacy policy](docs/Privacy.txt) are presented in Simplified Chinese. The installer also includes the English GPL text. Translations are embedded from [Languages.txt](src/MacPort/Languages.txt).
 
 ## Passwords and automatic mounting
 
@@ -109,8 +109,15 @@ Run `.\scripts\test.ps1` for x86 and x64 checks covering directory reads, file e
 
 ## License
 
-See [LICENSE](LICENSE) for terms by component. TreeDeep reserves rights in the Windows client and other original materials. The [EULA](docs/EULA.txt) covers use of the test build.
+Copyright © 2026 TreeDeep. Starting with version 0.6.2, MacPort's original code and project materials, including the Windows client, MacPortReader, installer and build scripts, are distributed under the [GNU General Public License, version 3 only](LICENSE) (SPDX identifier **GPL-3.0-only**). You may use, modify and redistribute MacPort under that license, including for a fee. MacPort comes without warranty to the extent permitted by law.
 
-- MacPortReader C++ source is licensed under GPL-2.0-or-later. The repository includes [apfs-fuse](https://github.com/sgan81/apfs-fuse/tree/66b86bd525e8cb90f9012543be89b1f092b75cf3) and its [license](third_party/apfs-fuse/LICENSE). See [native.sh](scripts/native.sh) for Windows build adaptations.
-- [WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos. **Check licensing before distribution.** The proprietary client cannot rely on the [WinFsp FLOSS exception](docs/licenses/WinFsp-License.txt). Confirm appropriate authorization before distributing linked builds or bundling the installer.
-- [7-Zip license terms](docs/licenses/7-Zip-License.txt) apply to 7z.dll. Third-party components retain their own licenses.
+[Source and build scripts for 0.6.2](https://github.com/treedeepc/MacPort/tree/v0.6.2) · [Installer notice](docs/EULA.txt)
+
+### Third-party components
+
+Third-party code retains its own license notices. When distributing binaries online, provide equivalent access to the complete corresponding source at no extra charge alongside the download. Include the applicable notices and any changes needed to reproduce your build.
+
+- [apfs-fuse](https://github.com/sgan81/apfs-fuse/tree/66b86bd525e8cb90f9012543be89b1f092b75cf3) is included under its [license](third_party/apfs-fuse/LICENSE) and individual file notices. See [native.sh](scripts/native.sh) for Windows adaptations.
+- [WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos. [WinFsp 2.2 source](https://github.com/winfsp/winfsp/tree/v2.2) · [GPLv3 and conditional FLOSS exception](docs/licenses/WinFsp-License.txt).
+- MacPort uses 7z.dll from [7-Zip](https://www.7-zip.org/), primarily licensed under the [GNU LGPL](docs/licenses/LGPL-2.1.txt) with [additional BSD and unRAR terms](docs/licenses/7-Zip-License.txt). [7-Zip 26.06 source](https://github.com/ip7z/7zip/tree/26.06).
+- Microsoft .NET Framework 4.8 is subject to Microsoft's own terms. Lite downloads it if needed. Full includes the offline installer.
