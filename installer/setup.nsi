@@ -23,17 +23,17 @@ Unicode true
  !define TITLE "轻量版"
  !define DEPS "包含 WinFsp。缺少 .NET Framework 4.8 时将从微软自动下载并安装（约 116 MB）。"
 !endif
-Name "MacPort 0.6.3"
-OutFile "dist/MacPort-0.6.3-${ARCH}-${FLAVOR}.exe"
+Name "MacPort 0.6.4"
+OutFile "dist/MacPort-0.6.4-${ARCH}-${FLAVOR}.exe"
 InstallDir "$PROGRAMFILES\MacPort"
 RequestExecutionLevel admin
 SetCompressor zlib
-VIProductVersion "0.6.3.0"
+VIProductVersion "0.6.4.0"
 VIAddVersionKey "CompanyName" "TreeDeep"
-VIAddVersionKey "ProductVersion" "0.6.3"
+VIAddVersionKey "ProductVersion" "0.6.4"
 VIAddVersionKey "ProductName" "MacPort"
 VIAddVersionKey "FileDescription" "MacPort Windows ${ARCH} ${TITLE}"
-VIAddVersionKey "FileVersion" "0.6.3"
+VIAddVersionKey "FileVersion" "0.6.4"
 VIAddVersionKey "LegalCopyright" "MacPort"
 !define MUI_ICON "assets/MacPort.ico"
 !define MUI_UNICON "assets/MacPort.ico"
@@ -166,7 +166,7 @@ Section "MacPort"
  CreateShortcut "$SMPROGRAMS\MacPort.lnk" "$INSTDIR\MacPort.exe"
  WriteRegStr HKLM "${UNKEY}" "DisplayName" "MacPort"
  WriteRegStr HKLM "${UNKEY}" "Publisher" "TreeDeep"
- WriteRegStr HKLM "${UNKEY}" "DisplayVersion" "0.6.3"
+ WriteRegStr HKLM "${UNKEY}" "DisplayVersion" "0.6.4"
  WriteRegStr HKLM "${UNKEY}" "DisplayIcon" "$INSTDIR\MacPort.exe"
  WriteRegStr HKLM "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKLM "${UNKEY}" "NoModify" 1

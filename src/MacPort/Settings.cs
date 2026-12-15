@@ -109,6 +109,12 @@ partial class App {
   if(window==null)return;
   var handle=new WindowInteropHelper(window).Handle;
   if(handle==IntPtr.Zero)return;
+  // A fractionally sized dialog can expose the native surface at its edge.
+  if(window!=win){
+   var source=HwndSource.FromHwnd(handle);
+   if(source!=null&&source.CompositionTarget!=null)
+    source.CompositionTarget.BackgroundColor=((SolidColorBrush)win.Resources["Card"]).Color;
+  }
   int mode=dark&&!highContrast?1:0;
   int background=highContrast?-1:CaptionBrush("Canvas");
   int text=highContrast?-1:CaptionBrush("Ink");
@@ -189,6 +195,7 @@ partial class App {
  Window NewDialog(string title){
   return new Window{Title=title,Owner=win,Icon=win.Icon,WindowStartupLocation=win.IsVisible?WindowStartupLocation.CenterOwner:WindowStartupLocation.CenterScreen,
    ResizeMode=ResizeMode.NoResize,SizeToContent=SizeToContent.WidthAndHeight,
+   UseLayoutRounding=true,SnapsToDevicePixels=true,
    FontFamily=win.FontFamily,FontSize=14,
    ShowInTaskbar=!win.IsVisible,Resources=win.Resources};
  }
@@ -210,7 +217,24 @@ partial class App {
  }
 #if TEST
  readonly Dictionary<Window,int[]> applied=new Dictionary<Window,int[]>();
+ [DllImport("user32.dll")]
+ static extern bool GetClientRect(IntPtr handle,[Out] int[] rect);
+ void CheckDialogEdges(Window box){
+  var source=(HwndSource)PresentationSource.FromVisual(box);
+  var target=source.CompositionTarget;
+  var view=(FrameworkElement)box.Content;
+  view.UpdateLayout();
+  var size=target.TransformToDevice.Transform(new Vector(view.ActualWidth,view.ActualHeight));
+  var rect=new int[4];
+  if(!GetClientRect(source.Handle,rect))throw new Exception("Missing dialog bounds");
+  File.AppendAllText("build/tests/captions.log",box.Title+" scale="+target.TransformToDevice.M11+
+   " content="+size+" client="+rect[2]+"x"+rect[3]+Environment.NewLine);
+  if(Math.Abs(size.X-rect[2])>0.01||Math.Abs(size.Y-rect[3])>0.01||
+     target.BackgroundColor!=((SolidColorBrush)box.Background).Color)
+   throw new Exception("Dialog edge mismatch "+box.Title);
+ }
  void CheckCaption(Window window){
+  if(window!=win)CheckDialogEdges(window);
   if(highContrast)return;
   var values=applied[window];
   File.AppendAllText("build/tests/captions.log",IntPtr.Size*8+" "+window.Title+" "+String.Join(",",values)+Environment.NewLine);
@@ -269,6 +293,12 @@ partial class App {
   ChangeAppearance("zh-CN","Light");
   CheckCaption(win);
   Exception error=null;
+  testDialog=box=>{
+   try{CheckCaption(box);Snapshot((FrameworkElement)box.Content,"about-zh");}
+   catch(Exception ex){error=ex;}finally{box.Close();}
+  };
+  Btn("About").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+  if(error!=null)throw error;
   testDialog=box=>{
    try{
     CheckCaption(box);

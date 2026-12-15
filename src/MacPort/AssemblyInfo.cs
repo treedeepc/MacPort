@@ -3,5 +3,5 @@
 [assembly: AssemblyProduct("MacPort")]
 [assembly: AssemblyTitle("MacPort")]
 [assembly: AssemblyDescription("MacPort APFS read-only disk mounting")]
-[assembly: AssemblyVersion("0.6.3.0")]
-[assembly: AssemblyFileVersion("0.6.3.0")]
+[assembly: AssemblyVersion("0.6.4.0")]
+[assembly: AssemblyFileVersion("0.6.4.0")]
