@@ -249,9 +249,13 @@ partial class App {
   if(parts.Count==0)panel.Children.Add(new TextBlock{Text=Lang.T("None"),Foreground=Brushes.LightSteelBlue,FontSize=13});
   foreach(var part in parts){
    var m=FindMount(part);
-   var text=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
-   if(m==null)Compose(text,part.Name+"\n",Latin(Entry.Format(part.Length)));
-   else Compose(text,Latin(m.Point),"   "+m.Source.Name+"\n"+T("Mounted")+"   ·   ",Latin(Entry.Format(part.Length)));
+   var text=new StackPanel();
+   var title=new TextBlock{FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis};
+   var detail=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
+   if(m==null)title.Text=part.Name;
+   else Compose(title,Latin(m.Point),"   "+m.Source.Name);
+   Compose(detail,m==null?"":T("Mounted")+"   ·   ",Latin(Entry.Format(part.Length)));
+   text.Children.Add(title);text.Children.Add(detail);
    var b=new Button{Content=text,Template=(ControlTemplate)win.FindResource("PartitionButton"),Tag=m==null?null:"Mounted",
     ToolTip=m==null?part.Name:m.Point+"   "+m.Source.Name+"\n"+part.Name,FontSize=13,Margin=new Thickness(0,3,0,4),
     Background=new SolidColorBrush(m==selected?Color.FromRgb(9,111,106):Color.FromRgb(32,73,92)),Foreground=Brushes.White};

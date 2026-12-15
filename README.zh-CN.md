@@ -1,4 +1,4 @@
-# MacPort 0.6.4 · macOS File Systems for Windows
+# MacPort 0.6.5 · macOS File Systems for Windows
 
 [English](README.md) · **简体中文**
 
@@ -91,7 +91,7 @@ bash scripts/native.sh x64
 
 Copyright © 2026 TreeDeep。自 0.6.2 起，MacPort 自有代码和项目自有材料（包括 Windows 客户端、MacPortReader、安装程序和构建脚本）采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，**GPL-3.0-only**）。您可以依照该许可使用、修改和再分发 MacPort，包括收费分发。在适用法律允许的范围内，本软件不提供担保。
 
-[0.6.4 对应源码与构建脚本](https://github.com/treedeepc/MacPort/tree/v0.6.4) · [安装许可说明](docs/EULA.txt)
+[0.6.5 对应源码与构建脚本](https://github.com/treedeepc/MacPort/tree/v0.6.5) · [安装许可说明](docs/EULA.txt)
 
 ### 第三方组件
 
