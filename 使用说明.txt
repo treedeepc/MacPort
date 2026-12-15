@@ -1,10 +1,10 @@
-﻿TreeDeep MacPort 0.5.1  |  Windows x86 / x64（独立安装包）
+﻿TreeDeep MacPort 0.5.2  |  Windows x86 / x64（独立安装包）
 轻量版 Lite 缺少 .NET Framework 4.8 时自动从微软下载并安装，完整版 Full 内置运行环境。两者功能相同。
 Windows 7 需 SP1、SHA-2 驱动签名支持和根证书更新。Windows 8.0 请升级至 8.1 或更新版本。
 安装或升级会请求自动卸载 MacPort 盘符并退出。请提前完成复制并关闭文件。最小化或关闭窗口后保持挂载，左键单击托盘图标恢复，右键可卸载、退出。
 从开始菜单或桌面正常启动，选择磁盘时再允许读取设备。无需 WSL、Debian 或独立的 7-Zip 安装。
 APFS 只读挂载第一个卷。密码只在本机填写。HFS+ 支持单文件导出，实体 HFS+ 读取需要以管理员身份启动。
-在实体 APFS 磁盘详情中可选「记住密码」与「自动挂载」，默认关闭。首次挂载成功后，密码通过 Windows DPAPI 按当前用户加密保存。加密卷开启自动挂载会同时选择记住密码。点击「清除保存密码」可删除保存的凭据并关闭自动挂载。已解锁的卷仍需手动卸载。仅在可信的个人账户上启用。
+在实体 APFS 磁盘详情中可选「记住密码」与「自动挂载」，默认关闭。首次挂载成功后，密码通过 Windows DPAPI 按当前用户加密保存。已保存密码时，输入框显示固定八个黑点，可直接解锁。输入新密码后，删除全部输入可恢复使用已保存的密码。加密卷开启自动挂载会同时选择记住密码。点击「清除保存密码」可删除保存的凭据并关闭自动挂载。已解锁的卷仍需手动卸载。仅在可信的个人账户上启用。
 MacPort 启动或运行中重新检测到已设置的磁盘时会尝试挂载。优先使用上次盘符，冲突时使用首个空闲盘符。Windows 仍可能提示授权。手动卸载后请等待程序检测到断开再重新接入。支持多个 APFS 分区同时只读挂载，每个分区使用独立盘符。切换分区、浏览 HFS+ 或重新检测不会卸载盘符。多个盘符时，托盘菜单按盘符分组，可打开、查看详情、单独卸载或卸载全部磁盘。退出和升级会卸载所有 MacPort 盘符。
 请先在其他工具卸载同一卷，取消 Windows 初始化或格式化磁盘的提示。请在拔盘前关闭文件并卸载盘符。
 不支持写回、压缩文件、符号链接、快照选择及完整 macOS 元数据还原。测试版限有备份的可信设备使用。
@@ -12,5 +12,5 @@ MacPort 启动或运行中重新检测到已设置的磁盘时会尝试挂载。
 WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos
 https://github.com/winfsp/winfsp
 7-Zip 26.06  © Igor Pavlov   https://www.7-zip.org/   许可证见 7-Zip-License.txt
-MacPortReader 使用 apfs-fuse，源码和构建脚本见 https://github.com/treedeepc/MacPort/tree/v0.5.1 。
+MacPortReader 使用 apfs-fuse，源码和构建脚本见 https://github.com/treedeepc/MacPort/tree/v0.5.2 。
 https://github.com/sgan81/apfs-fuse

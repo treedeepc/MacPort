@@ -72,6 +72,12 @@ partial class App {
   Guid guid;
   return p.Id!=null&&p.Name.StartsWith("APFS")&&Guid.TryParse(p.Id.Split('|').Last(),out guid)&&guid!=Guid.Empty;
  }
+ void RefreshPasswordMask(){
+  // Visual placeholder only. Never insert the saved credential into the editor.
+  using(var input=Secret.SecurePassword)
+   Label("SavedPasswordMask").Visibility=options!=null&&options.Saved&&drive==null&&input.Length==0
+    ?Visibility.Visible:Visibility.Collapsed;
+ }
  void RefreshOptions(){
   var physical=options!=null;
   var saved=physical&&options.Saved;
@@ -82,7 +88,8 @@ partial class App {
   Automatic.IsChecked=physical&&options.Auto&&(!bridge.Locked||saved);
   Remember.IsEnabled=drive==null||saved;
   Automatic.IsEnabled=drive==null||!bridge.Locked||saved;
-  Label("PasswordTitle").Text=saved?"已记住密码 · 留空使用，输入新密码可更新":"APFS 卷密码";
+  Label("PasswordTitle").Text=saved?"已记住密码 · 直接解锁或输入新密码更新":"APFS 卷密码";
+  RefreshPasswordMask();
   Btn("Forget").Visibility=saved?Visibility.Visible:Visibility.Collapsed;
   if(physical&&Letters.Items.Contains(options.Letter))Letters.SelectedItem=options.Letter;
  }
@@ -185,7 +192,20 @@ partial class App {
    options.Save(true,"Z:",options.Seal(bytes));
    options=new VolumeOptions(id,bridge.VolumeId);
    if(!options.Read().SequenceEqual(bytes)||options.Cipher.SequenceEqual(bytes)||new VolumeOptions(id,Guid.NewGuid()).Saved||new VolumeOptions("other",bridge.VolumeId).Saved)throw new Exception("Credential isolation");
-   RefreshOptions();ChangeOptions(Btn("Forget"),null);
+   RefreshOptions();
+   var mask=Label("SavedPasswordMask");
+   body.UpdateLayout();
+   if(mask.Visibility!=Visibility.Visible||mask.Text!="●●●●●●●●"||Secret.Password.Length!=0||mask.IsHitTestVisible)throw new Exception("Saved password mask");
+   var preview=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+   preview.Render(body);
+   var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(preview));
+   using(var f=File.Create("tests/saved-mask.png"))encoder.Save(f);
+   Secret.Password="replacement";
+   if(mask.Visibility!=Visibility.Collapsed)throw new Exception("Mask overlaps input");
+   Secret.Clear();
+   if(mask.Visibility!=Visibility.Visible)throw new Exception("Mask missing after clear");
+   ChangeOptions(Btn("Forget"),null);
+   if(mask.Visibility!=Visibility.Collapsed)throw new Exception("Mask remained after forget");
    if(new VolumeOptions(id,bridge.VolumeId).Saved||VolumeOptions.Any())throw new Exception("Forget");
    bridge.Locked=false;RefreshOptions();
    string letter=(string)Letters.Items[Letters.Items.Count-1];
@@ -204,6 +224,9 @@ partial class App {
    options.Save(true,letter,options.Seal(bytes));RefreshOptions();
    body.UpdateLayout();
    var pref=Get<DockPanel>("Preferences");
+   var tile=(Button)Get<StackPanel>("Devices").Children[0];
+   var light=(System.Windows.Shapes.Ellipse)tile.Template.FindName("Light",tile);
+   if(light.Fill.ToString()!="#FF52FFAD")throw new Exception("Mounted indicator");
    if(Btn("Browse").TranslatePoint(new Point(),pref).Y-pref.ActualHeight<18||
       Math.Abs(Btn("Forget").TranslatePoint(new Point(),pref).X+Btn("Forget").ActualWidth-pref.ActualWidth)>2)
      throw new Exception("Mounted layout");

@@ -5,7 +5,7 @@ foreach($a in 'x86','x64'){
  $t="tests\$a"
  New-Item -ItemType Directory -Path $t -Force | Out-Null
  Copy-Item tests/sample.apfs "$t/second.apfs" -Force
- Copy-Item -LiteralPath "MacPort-0.5.1\$a\7z.dll","MacPort-0.5.1\$a\winfsp-msil.dll","MacPort-0.5.1\$a\MacPortReader.exe" -Destination $t -Force
+ Copy-Item -LiteralPath "MacPort-0.5.2\$a\7z.dll","MacPort-0.5.2\$a\winfsp-msil.dll","MacPort-0.5.2\$a\MacPortReader.exe" -Destination $t -Force
  & "$fx\csc.exe" /nologo "/platform:$a" "/out:$t\Test.exe" /main:Test @common tests\Test.cs
  if($LASTEXITCODE){throw "Build failed $a"}
  & ".\$t\Test.exe"

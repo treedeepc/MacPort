@@ -247,7 +247,9 @@ partial class App {
   foreach(var part in parts){
    var m=FindMount(part);
    var text=m==null?part.Name+"\n"+Entry.Format(part.Length):m.Point+"   "+m.Source.Name+"\n已挂载   ·   "+Entry.Format(part.Length);
-   var b=new Button{Content=new TextBlock{Text=text,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=154},ToolTip=part.Name,FontSize=13,Margin=new Thickness(0,3,0,4),Background=new SolidColorBrush(m==selected?Color.FromRgb(9,111,106):Color.FromRgb(32,73,92)),Foreground=Brushes.White};
+   var b=new Button{Content=text,Template=(ControlTemplate)win.FindResource("PartitionButton"),Tag=m==null?null:"Mounted",
+    ToolTip=m==null?part.Name:m.Point+"   "+m.Source.Name+"\n"+part.Name,FontSize=13,Margin=new Thickness(0,3,0,4),
+    Background=new SolidColorBrush(m==selected?Color.FromRgb(9,111,106):Color.FromRgb(32,73,92)),Foreground=Brushes.White};
    b.Click+=async delegate{await Run("正在读取分区…",()=>Open(part));};panel.Children.Add(b);
   }
  }
@@ -295,7 +297,7 @@ partial class App {
    win.Icon=frames.OrderByDescending(f=>f.PixelWidth).First();
    Get<System.Windows.Controls.Image>("BrandIcon").Source=win.Icon;
   }
-  Secret.PasswordChanged+=delegate{if(Secret.Tag!=null)ClearError();};
+  Secret.PasswordChanged+=delegate{if(Secret.Tag!=null)ClearError();RefreshPasswordMask();};
   if(!Environment.Is64BitProcess)Btn("About").Content=Btn("About").Content.ToString().Replace("x64","x86");
   InitOptions();
   Btn("About").Click+=delegate{

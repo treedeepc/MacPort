@@ -21,7 +21,7 @@ $zip="C:\Program Files\7-Zip\7z.exe"
 New-Item -ItemType Directory -Path dist -Force | Out-Null
 $hashes=foreach($arch in 'x64','x86'){
  foreach($edition in 'Lite','Full'){
-  $file="MacPort-0.5.1-$arch-$edition.exe"
+  $file="MacPort-0.5.2-$arch-$edition.exe"
   $path="dist/$file"
   $flags=@("-DARCH=$arch")
   if($edition -eq 'Full'){$flags+='-DFULL'}
@@ -47,7 +47,7 @@ $hashes=foreach($arch in 'x64','x86'){
   if((Test-Path -LiteralPath $ndp) -ne ($edition -eq 'Full')){throw "Unexpected .NET payload $file"}
   if($edition -eq 'Full' -and (Get-FileHash -LiteralPath $ndp).Hash -ne (Get-FileHash build/ndp48.exe).Hash){throw "Wrong runtime $file"}
   foreach($name in 'MacPort.exe','MacPortReader.exe','7z.dll','winfsp-msil.dll'){
-   if((Get-FileHash "$verify/$name").Hash -ne (Get-FileHash "MacPort-0.5.1/$arch/$name").Hash){throw "Wrong payload $file $name"}
+   if((Get-FileHash "$verify/$name").Hash -ne (Get-FileHash "MacPort-0.5.2/$arch/$name").Hash){throw "Wrong payload $file $name"}
   }
   if((Get-FileHash -LiteralPath (Join-Path $verify '$PLUGINSDIR\winfsp.msi')).Hash -ne (Get-FileHash build/winfsp.msi).Hash){throw "Wrong driver $file"}
   $checked=(Resolve-Path $verify).Path
