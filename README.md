@@ -1,4 +1,4 @@
-# MacPort 0.6.5 · macOS File Systems for Windows
+# MacPort 0.6.6 · macOS File Systems for Windows
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -111,7 +111,7 @@ Run `.\scripts\test.ps1` for x86 and x64 checks covering directory reads, file e
 
 Copyright © 2026 TreeDeep. Starting with version 0.6.2, MacPort's original code and project materials, including the Windows client, MacPortReader, installer and build scripts, are distributed under the [GNU General Public License, version 3 only](LICENSE) (SPDX identifier **GPL-3.0-only**). You may use, modify and redistribute MacPort under that license, including for a fee. MacPort comes without warranty to the extent permitted by law.
 
-[Source and build scripts for 0.6.5](https://github.com/treedeepc/MacPort/tree/v0.6.5) · [Installer notice](docs/EULA.txt)
+[Source and build scripts for 0.6.6](https://github.com/treedeepc/MacPort/tree/v0.6.6) · [Installer notice](docs/EULA.txt)
 
 ### Third-party components
 

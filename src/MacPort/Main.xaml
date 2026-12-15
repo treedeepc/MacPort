@@ -123,7 +123,7 @@
 <Border Height="1" Background="#25C0E2F1" Margin="0,16,0,8" SnapsToDevicePixels="True"/>
 <Grid Height="32">
 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
-<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.5   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="#A1BDCD"/>
+<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.6   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="#A1BDCD"/>
 <Button Name="Settings" Grid.Column="1" Background="Transparent" Padding="7" ToolTip="{DynamicResource LSettings}" AutomationProperties.Name="{DynamicResource LSettings}">
  <Button.Template>
   <ControlTemplate TargetType="Button">

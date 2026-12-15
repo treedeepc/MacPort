@@ -250,10 +250,17 @@ partial class App {
   foreach(var part in parts){
    var m=FindMount(part);
    var text=new StackPanel();
-   var title=new TextBlock{FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis};
+   var title=new TextBlock();
    var detail=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
-   if(m==null)title.Text=part.Name;
-   else Compose(title,Latin(m.Point),"   "+m.Source.Name);
+   if(m==null){
+    title.FontSize=12;
+    title.TextWrapping=TextWrapping.Wrap;
+    title.Text=part.FormatName==null?part.Name:part.FormatName+" · "+T("Disk",part.DiskNumber,part.PartitionNumber);
+   }else{
+    title.FontWeight=FontWeights.SemiBold;
+    title.TextTrimming=TextTrimming.CharacterEllipsis;
+    Compose(title,Latin(m.Point),"   "+m.Source.Name);
+   }
    Compose(detail,m==null?"":T("Mounted")+"   ·   ",Latin(Entry.Format(part.Length)));
    text.Children.Add(title);text.Children.Add(detail);
    var b=new Button{Content=text,Template=(ControlTemplate)win.FindResource("PartitionButton"),Tag=m==null?null:"Mounted",

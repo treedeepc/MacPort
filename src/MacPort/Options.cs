@@ -178,7 +178,16 @@ partial class App {
    Automatic.IsChecked=true;ChangeOptions(Automatic,null);
    if(Remember.IsChecked!=true||VolumeOptions.Any())throw new Exception("Consent gate");
    var body=(FrameworkElement)win.Content;
+   var previousParts=detected;
+   detected=parts;UpdateSidebar();
    body.Measure(new Size(1064,650));body.Arrange(new Rect(0,0,1064,650));body.UpdateLayout();
+   var idleTile=(Button)Get<StackPanel>("Devices").Children[0];
+   var idleTitle=(TextBlock)((StackPanel)idleTile.Content).Children[0];
+   if(idleTitle.Text!="APFS · "+T("Disk",1,1)||idleTitle.TextTrimming!=TextTrimming.None||
+      idleTitle.TextWrapping!=TextWrapping.Wrap||idleTitle.ActualHeight<=0||idleTitle.ActualHeight>22)
+    throw new Exception("Unmounted sidebar title layout");
+   Snapshot(idleTile,"unmounted");
+   detected=previousParts;UpdateSidebar();body.UpdateLayout();
    var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1064,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);bmp.Render(body);
    var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
    using(var f=File.Create("build/tests/preferences.png"))png.Save(f);
