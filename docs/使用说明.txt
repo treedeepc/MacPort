@@ -1,4 +1,4 @@
-﻿TreeDeep MacPort 0.6.2  |  Windows x86 / x64（独立安装包）
+﻿TreeDeep MacPort 0.6.3  |  Windows x86 / x64（独立安装包）
 轻量版 Lite 缺少 .NET Framework 4.8 时自动从微软下载并安装，完整版 Full 内置运行环境。两者功能相同。
 点击侧栏底部的齿轮或右键托盘图标选择「设置」。语言默认跟随 Windows 显示语言，未匹配时使用英语。外观可跟随系统或指定浅色、深色。开机自启默认关闭，开启后登录当前 Windows 账户时在托盘启动。托盘「关于 MacPort」或侧栏版本号可查看版本信息。
 Windows 7 需 SP1、SHA-2 驱动签名支持和根证书更新。Windows 8.0 请升级至 8.1 或更新版本。
@@ -13,5 +13,5 @@ MacPort 启动或运行中重新检测到已设置的磁盘时会尝试挂载。
 WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos
 https://github.com/winfsp/winfsp
 7-Zip 26.06  © Igor Pavlov  主要采用 GNU LGPL，另有 BSD 和 unRAR 条款   https://www.7-zip.org/   许可证见 7-Zip-License.txt
-MacPort 自有代码采用 GPL-3.0-only，许可见 LICENSE.txt。MacPortReader 使用 apfs-fuse。源码和构建脚本见 https://github.com/treedeepc/MacPort/tree/v0.6.2 。
+MacPort 自有代码采用 GPL-3.0-only，许可见 LICENSE.txt。MacPortReader 使用 apfs-fuse。源码和构建脚本见 https://github.com/treedeepc/MacPort/tree/v0.6.3 。
 https://github.com/sgan81/apfs-fuse

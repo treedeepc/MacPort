@@ -120,10 +120,26 @@
 <StackPanel DockPanel.Dock="Bottom">
 <Button Name="Scan" Padding="6,10" Background="#24475D" Foreground="White" Content="{DynamicResource LScan}" Margin="0,0,0,10"/>
 <Button Name="Image" Padding="6,10" Background="#5BDFC2" Foreground="#0F3741" FontWeight="SemiBold" Content="{DynamicResource LImage}"/>
-<Grid Margin="0,10,0,0">
-<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.2   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,6,0,6" Background="Transparent" Foreground="#91AEBF"/>
-<Button Name="Settings" HorizontalAlignment="Right" Background="#20465A" Width="32" Height="32" Padding="6" ToolTip="{DynamicResource LSettings}" AutomationProperties.Name="{DynamicResource LSettings}">
- <Viewbox><Path Stroke="#CCEBEF" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M10,2 L14,2 14.7,4.5 17,5.5 19.4,4.4 22,8 20,10 20,14 22,16 19.4,19.6 17,18.5 14.7,19.5 14,22 10,22 9.3,19.5 7,18.5 4.6,19.6 2,16 4,14 4,10 2,8 4.6,4.4 7,5.5 9.3,4.5 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12"/></Viewbox>
+<Border Height="1" Background="#25C0E2F1" Margin="0,16,0,8" SnapsToDevicePixels="True"/>
+<Grid Height="32">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.3   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="#A1BDCD"/>
+<Button Name="Settings" Grid.Column="1" Background="Transparent" Padding="7" ToolTip="{DynamicResource LSettings}" AutomationProperties.Name="{DynamicResource LSettings}">
+ <Button.Template>
+  <ControlTemplate TargetType="Button">
+   <Border Name="GearBox" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7">
+    <Viewbox Width="18" Height="18"><Canvas Width="24" Height="24"><Path Name="Gear" Stroke="#B4D0DD" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M10,2 L14,2 14.7,4.5 17,5.5 19.4,4.4 22,8 20,10 20,14 22,16 19.4,19.6 17,18.5 14.7,19.5 14,22 10,22 9.3,19.5 7,18.5 4.6,19.6 2,16 4,14 4,10 2,8 4.6,4.4 7,5.5 9.3,4.5 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12"/></Canvas></Viewbox>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter TargetName="GearBox" Property="Background" Value="#24475D"/>
+     <Setter TargetName="Gear" Property="Stroke" Value="White"/>
+    </Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="GearBox" Property="Background" Value="#305B70"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="GearBox" Property="Opacity" Value="0.42"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+ </Button.Template>
 </Button></Grid>
 </StackPanel>
 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Devices"/></ScrollViewer>
