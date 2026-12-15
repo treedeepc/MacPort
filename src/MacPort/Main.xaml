@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MacPort" Width="1040" Height="690" MinWidth="900" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}">
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MacPort" Width="1080" Height="690" MinWidth="900" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}">
 <Window.Resources>
 <ControlTemplate x:Key="PartitionButton" TargetType="Button">
  <Border Name="Tile" CornerRadius="7" Background="{TemplateBinding Background}" Padding="10,10,6,10">
@@ -121,7 +121,7 @@
 <Button Name="Scan" Padding="6,10" Background="#24475D" Foreground="White" Content="{DynamicResource LScan}" Margin="0,0,0,10"/>
 <Button Name="Image" Padding="6,10" Background="#5BDFC2" Foreground="#0F3741" FontWeight="SemiBold" Content="{DynamicResource LImage}"/>
 <Grid Margin="0,10,0,0">
-<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.0   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,6,0,6" Background="Transparent" Foreground="#91AEBF"/>
+<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.1   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,6,0,6" Background="Transparent" Foreground="#91AEBF"/>
 <Button Name="Settings" HorizontalAlignment="Right" Background="#20465A" Width="32" Height="32" Padding="6" ToolTip="{DynamicResource LSettings}" AutomationProperties.Name="{DynamicResource LSettings}">
  <Viewbox><Path Stroke="#CCEBEF" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M10,2 L14,2 14.7,4.5 17,5.5 19.4,4.4 22,8 20,10 20,14 22,16 19.4,19.6 17,18.5 14.7,19.5 14,22 10,22 9.3,19.5 7,18.5 4.6,19.6 2,16 4,14 4,10 2,8 4.6,4.4 7,5.5 9.3,4.5 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12"/></Viewbox>
 </Button></Grid>
@@ -138,7 +138,7 @@
 <DockPanel><TextBlock Name="State" TextWrapping="Wrap" FontWeight="Bold" FontSize="20"/><TextBlock Name="Encryption" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
 <ProgressBar Name="Space" Height="9" Margin="0,17,0,8" Foreground="#0B907D" Background="{DynamicResource Soft}" BorderThickness="0"/>
 <TextBlock Name="Capacity" Foreground="{DynamicResource Muted}"/>
-<Border Background="{DynamicResource Soft}" CornerRadius="8" Margin="0,16" Padding="15,12"><TextBlock Foreground="{DynamicResource Text}" TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource LHelp}"/></Border>
+<Border Background="{DynamicResource Soft}" CornerRadius="8" Margin="0,16" Padding="15,12"><TextBlock Name="MountHint" Foreground="{DynamicResource Text}" TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource LHelp}"/></Border>
 <StackPanel Name="Controls">
 <StackPanel Name="UnlockPanel">
 <TextBlock Name="PasswordTitle" Text="{DynamicResource LPassword}" Margin="0,0,0,6"/>
@@ -165,7 +165,7 @@
 </Grid>
 </StackPanel>
 </StackPanel>
-<Viewbox StretchDirection="DownOnly" HorizontalAlignment="Stretch"><DockPanel Name="Preferences" Width="660" LastChildFill="False" Margin="0,12,0,0" Visibility="Collapsed">
+<Viewbox StretchDirection="DownOnly" HorizontalAlignment="Stretch"><DockPanel Name="Preferences" MinWidth="660" Width="{Binding ActualWidth,ElementName=MountPanel}" LastChildFill="False" Margin="0,12,0,0" Visibility="Collapsed">
  <CheckBox Name="Remember" Content="{DynamicResource LRemember}" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" Margin="0,0,18,0" ToolTip="{DynamicResource LSaveHelp}"/>
  <CheckBox Name="Automatic" Content="{DynamicResource LAuto}" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" ToolTip="{DynamicResource LAutoHelp}"/>
  <Button Background="Transparent" Name="Forget" DockPanel.Dock="Right" Content="{DynamicResource LForget}" ToolTip="{DynamicResource LForgetHelp}" Padding="8,4,0,4" Margin="18,0,0,0" FontSize="13" Foreground="{DynamicResource Accent}" Visibility="Collapsed"/>

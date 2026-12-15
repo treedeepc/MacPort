@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Forms=System.Windows.Forms;
@@ -95,8 +97,34 @@ partial class App {
  static SolidColorBrush Paint(string color){
   var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+color));b.Freeze();return b;
  }
+ const int ImmersiveDarkMode=20,CaptionColor=35,CaptionTextColor=36;
+ [DllImport("dwmapi.dll")]
+ static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+ int CaptionBrush(string key){
+  var color=((SolidColorBrush)win.Resources[key]).Color;
+  return color.R|(color.G<<8)|(color.B<<16);
+ }
+ bool highContrast;
+ void UpdateCaption(Window window){
+  if(window==null)return;
+  var handle=new WindowInteropHelper(window).Handle;
+  if(handle==IntPtr.Zero)return;
+  int mode=dark&&!highContrast?1:0;
+  int background=highContrast?-1:CaptionBrush("Canvas");
+  int text=highContrast?-1:CaptionBrush("Ink");
+  // Unsupported attributes return an HRESULT. Leave the native frame in place.
+  DwmSetWindowAttribute(handle,ImmersiveDarkMode,ref mode,sizeof(int));
+  int bgResult=DwmSetWindowAttribute(handle,CaptionColor,ref background,sizeof(int));
+  int fgResult=DwmSetWindowAttribute(handle,CaptionTextColor,ref text,sizeof(int));
+#if TEST
+  applied[window]=new[]{bgResult,fgResult,background,text};
+#else
+  if(bgResult<0||fgResult<0)System.Diagnostics.Debug.WriteLine("Native caption colors unavailable.");
+#endif
+ }
  void Palette(){
   dark=theme=="Dark"||theme=="System"&&SystemDark();
+  highContrast=SystemParameters.HighContrast;
   var colors=new[]{"Canvas F5F7FA 101922","Card FFFFFF 182733","Ink 172E42 EAF3FA","Text 335A70 C4DBE9","Muted 61788B A7C1D4","Soft EEF4F7 223745","Border C8D9E4 3B5668","Warning 8A5C29 F6C382","Tint DBF4ED 164540","Accent 087A71 60E1CA","ErrorBg FFF2F2 4B242C"};
   foreach(var color in colors){
    var p=color.Split(' ');win.Resources[p[0]]=Paint(p[dark?2:1]);
@@ -110,6 +138,8 @@ partial class App {
   ErrorColor=Paint(dark?"FF979C":"BF202D");
   if(error)Label("Status").Foreground=ErrorColor;
   if(Secret.Tag!=null)Label("PasswordTitle").Foreground=ErrorColor;
+  UpdateCaption(win);
+  UpdateCaption(dialog);
  }
  void InitAppearance(){
 #if TEST
@@ -126,10 +156,11 @@ partial class App {
    }
   }catch(Exception){}
 #endif
+  win.SourceInitialized+=delegate{UpdateCaption(win);};
   Lang.Apply(win,language);Palette();
   Btn("Settings").Click+=delegate{Settings();};
   appearanceTimer.Tick+=delegate{
-   if(theme=="System"&&dark!=SystemDark()){Palette();displayed=null;RefreshTray();}
+   if((theme=="System"&&dark!=SystemDark())||highContrast!=SystemParameters.HighContrast){Palette();RefreshTray();}
   };
   appearanceTimer.Start();
   win.Closed+=delegate{appearanceTimer.Stop();};
@@ -137,7 +168,7 @@ partial class App {
  string Counts(){return T("Scanned")+": "+detected.Count+"   ·   "+T("Mounted")+": "+mounts.Count;}
  void ChangeAppearance(string code,string mode){
   language=code;theme=mode;
-  Lang.Apply(win,language);Palette();
+  Lang.Apply(win,language);Palette();RefreshTray();
   var remember=Remember.IsChecked;var automatic=Automatic.IsChecked;var letter=Letters.SelectedItem;
   if(bridge!=null){
    ShowSession();
@@ -153,19 +184,22 @@ partial class App {
    Label("Prompt").Text=T(detected.Count+mounts.Count==0?"Connect":"Select");
    Label("Status").Text=Counts();
   }
-  UpdateSidebar();displayed=null;RefreshTray();
+  UpdateSidebar();
  }
  Window NewDialog(string title){
   return new Window{Title=title,Owner=win,Icon=win.Icon,WindowStartupLocation=win.IsVisible?WindowStartupLocation.CenterOwner:WindowStartupLocation.CenterScreen,
    ResizeMode=ResizeMode.NoResize,SizeToContent=SizeToContent.WidthAndHeight,
-   FontFamily=win.FontFamily,FontSize=14,Background=(Brush)win.Resources["Card"],Foreground=win.Foreground,
+   FontFamily=win.FontFamily,FontSize=14,
    ShowInTaskbar=!win.IsVisible,Resources=win.Resources};
  }
  void Modal(Window box){
   var content=(FrameworkElement)box.Content;
   box.Content=null;
   content.FlowDirection=Get<Grid>("Body").FlowDirection;
-  box.Content=new Border{FlowDirection=FlowDirection.LeftToRight,Background=box.Background,Child=content};
+  box.SetResourceReference(Window.BackgroundProperty,"Card");
+  box.SetResourceReference(Window.ForegroundProperty,"Ink");
+  box.Content=new Border{FlowDirection=FlowDirection.LeftToRight,Child=content};
+  box.SourceInitialized+=delegate{UpdateCaption(box);};
   dialog=box;
 #if TEST
   box.WindowStartupLocation=WindowStartupLocation.Manual;
@@ -175,6 +209,15 @@ partial class App {
   try{box.ShowDialog();}finally{dialog=null;}
  }
 #if TEST
+ readonly Dictionary<Window,int[]> applied=new Dictionary<Window,int[]>();
+ void CheckCaption(Window window){
+  if(highContrast)return;
+  var values=applied[window];
+  File.AppendAllText("build/tests/captions.log",IntPtr.Size*8+" "+window.Title+" "+String.Join(",",values)+Environment.NewLine);
+  int build=Convert.ToInt32(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion","CurrentBuildNumber","0"));
+  if((build>=22000&&values.Take(2).Any(v=>v<0))||values[2]!=CaptionBrush("Canvas")||values[3]!=CaptionBrush("Ink"))
+   throw new Exception("Caption mismatch "+window.Title);
+ }
  Action<Window> testDialog;
  void Snapshot(FrameworkElement view,string path){
   view.UpdateLayout();
@@ -184,15 +227,38 @@ partial class App {
   encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
   using(var file=File.Create("build/tests/"+path+".png"))encoder.Save(file);
  }
+ void CheckTrayLanguage(){
+  var items=tray.ContextMenuStrip.Items;
+  var list=mounts.OrderBy(m=>m.Point).ToArray();
+  if((menu.RightToLeft==Forms.RightToLeft.Yes)!=Lang.RTL||items[0].Text!=T("Show")||
+     items[items.Count-3].Text!=T("Settings")||items[items.Count-2].Text!=T("About")||
+     items[items.Count-1].Text!=T("Exit")||tray.BalloonTipTitle!=T("Background")||
+     tray.BalloonTipText!=T("TrayHint")||!tray.Text.Contains(T(list.Length==0?"Idle":"Mounted")))
+   throw new Exception("Tray locale "+Lang.Code+" "+tray.Text);
+  if(list.Length<2){
+   if(items[2].Text!=(list.Length==0?T("Browse"):T("OpenDrive",Lang.Ltr(list[0].Point)))||
+      items[3].Text!=(list.Length==0?T("Eject"):T("EjectDrive",Lang.Ltr(list[0].Point))))
+    throw new Exception("Tray drive locale "+Lang.Code);
+   return;
+  }
+  if(ejectItem.Text!=T("All"))throw new Exception("Tray unmount all "+Lang.Code);
+  for(int i=0;i<list.Length;i++){
+   var group=(Forms.ToolStripMenuItem)items[i+2];
+   if(group.DropDown.RightToLeft!=menu.RightToLeft||group.DropDownItems[0].Text!=T("Browse")||
+      group.DropDownItems[1].Text!=T("Details")||group.DropDownItems[2].Text!=T("EjectDrive",Lang.Ltr(list[i].Point)))
+    throw new Exception("Tray submenu "+Lang.Code);
+  }
+ }
  void CheckLanguages(){
   if(Lang.Match("zh-HK")!="zh-TW"||Lang.Match("zh-SG")!="zh-CN"||Lang.Match("ar-EG")!="ar"||Lang.Match("sv-SE")!="en"||Lang.Match("pt-BR")!="pt")throw new Exception("Locale mapping");
   var original=point;
   var body=Get<Grid>("Body");
   foreach(var code in Lang.Codes){
    ChangeAppearance(code,"Dark");
+   CheckTrayLanguage();
+   CheckCaption(win);
    body.UpdateLayout();
    if(Lang.Code!=code||!dark||body.FlowDirection!=(code=="ar"?FlowDirection.RightToLeft:FlowDirection.LeftToRight)||
-      (menu.RightToLeft==Forms.RightToLeft.Yes)!=(code=="ar")||menu.Items[menu.Items.Count-3].Text!=T("Settings")||
       Btn("Browse").Content.ToString()!=T("Browse")||!Directory.Exists(original+"\\")||point!=original)
     throw new Exception("Locale "+code);
    var root=(FrameworkElement)win.Content;
@@ -201,9 +267,11 @@ partial class App {
    if(code=="en"||code=="ar"||code=="hi")Snapshot((FrameworkElement)win.Content,code+"-dark");
   }
   ChangeAppearance("zh-CN","Light");
+  CheckCaption(win);
   Exception error=null;
   testDialog=box=>{
    try{
+    CheckCaption(box);
     var panel=(StackPanel)((Border)box.Content).Child;
     Snapshot((FrameworkElement)box.Content,"settings-zh");
     var lists=panel.Children.OfType<ComboBox>().ToArray();
@@ -213,14 +281,15 @@ partial class App {
     panel.Children.OfType<StackPanel>().Single().Children.OfType<Button>().Single(b=>b.IsDefault).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    }catch(Exception ex){error=ex;box.Close();}
   };
-  Btn("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+  menu.Items[menu.Items.Count-3].PerformClick();
   if(error!=null)throw error;
+  CheckTrayLanguage();
   if(!Starts()||!dark||!Lang.RTL)throw new Exception("Settings save");
   testDialog=box=>{
-   try{Snapshot((FrameworkElement)box.Content,box.Title==T("Settings")?"settings-ar":"about-ar");}
+   try{CheckCaption(box);Snapshot((FrameworkElement)box.Content,box.Title==T("Settings")?"settings-ar":"about-ar");}
    catch(Exception ex){error=ex;}finally{box.Close();}
   };
-  menu.Items[menu.Items.Count-3].PerformClick();
+  Btn("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
   menu.Items[menu.Items.Count-2].PerformClick();
   if(error!=null)throw error;
   WriteSettings("","System",false);

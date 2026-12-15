@@ -1,4 +1,4 @@
-﻿# MacPort 0.6.0 · macOS File Systems for Windows
+﻿# MacPort 0.6.1 · macOS File Systems for Windows
 
 TreeDeep 出品。此版本为本机开发的 x86 / x64 测试版。APFS 可尝试解锁并以只读盘符挂载，HFS+ 仅支持应用内浏览、单文件导出。未签名，限可信设备使用。不能替代备份。
 

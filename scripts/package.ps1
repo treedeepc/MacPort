@@ -21,7 +21,7 @@ $zip="C:\Program Files\7-Zip\7z.exe"
 New-Item -ItemType Directory -Path dist -Force | Out-Null
 $hashes=foreach($arch in 'x64','x86'){
  foreach($edition in 'Lite','Full'){
-  $file="MacPort-0.6.0-$arch-$edition.exe"
+  $file="MacPort-0.6.1-$arch-$edition.exe"
   $path="dist/$file"
   $flags=@("-DARCH=$arch")
   if($edition -eq 'Full'){$flags+='-DFULL'}

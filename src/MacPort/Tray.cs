@@ -10,6 +10,8 @@ partial class App {
  Forms.ContextMenuStrip menu;
  Forms.ToolStripItem ejectItem,exitItem;
  Session[] displayed;
+ string trayLanguage;
+ bool trayDark;
  System.Drawing.Icon smallIcon;
  bool quitting,hinted;
  WindowState previous=WindowState.Normal;
@@ -75,7 +77,10 @@ partial class App {
   if(tray==null)return;
   var list=mounts.OrderBy(m=>m.Point).ToArray();
   tray.Text="MacPort · "+(busy?T("Busy"):list.Length==0?T("Idle"):T("Mounted")+": "+(list.Length==1?Lang.Ltr(list[0].Point):list.Length.ToString()));
-  if(displayed==null||!displayed.SequenceEqual(list)){
+  if(trayLanguage!=Lang.Code||trayDark!=dark||displayed==null||!displayed.SequenceEqual(list)){
+   trayLanguage=Lang.Code;trayDark=dark;
+   tray.BalloonTipTitle=T("Background");
+   tray.BalloonTipText=T("TrayHint");
    displayed=list;
    menu.RightToLeft=Lang.RTL?Forms.RightToLeft.Yes:Forms.RightToLeft.No;
    menu.BackColor=dark?System.Drawing.Color.FromArgb(24,39,51):System.Drawing.Color.White;
@@ -94,6 +99,7 @@ partial class App {
      var name=m.Source.Name.Replace("\r"," ").Replace("\n"," ");
      if(name.Length>30)name=name.Substring(0,29)+"…";
      var group=new Forms.ToolStripMenuItem(Lang.Ltr(m.Point)+"   "+name.Replace("&","&&"));
+     group.DropDown.RightToLeft=menu.RightToLeft;
      group.DropDown.BackColor=menu.BackColor;group.DropDown.ForeColor=menu.ForeColor;
      group.DropDownItems.Add(Lang.T("Browse"),null,delegate{Browse(m);});
      group.DropDownItems.Add(Lang.T("Details"),null,async delegate{

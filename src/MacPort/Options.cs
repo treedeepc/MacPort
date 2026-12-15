@@ -127,6 +127,8 @@ partial class App {
   var first=selected;
   await AddTestImage();
   var second=selected;
+  foreach(var code in Lang.Codes){ChangeAppearance(code,"Light");CheckTrayLanguage();}
+  ChangeAppearance("zh-CN","Light");
   if(menu.Items.Count!=10||ejectItem.Text!=Lang.T("All"))throw new Exception("multiple tray actions");
   var groups=menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>().Where(x=>x.HasDropDownItems).ToList();
   if(groups.Count!=2||groups.Any(g=>g.DropDownItems.Count!=3)||!groups[0].Text.StartsWith(second.Point))throw new Exception("tray ordering");
@@ -142,6 +144,8 @@ partial class App {
   if(selected!=first||Directory.Exists(second.Point+"\\")||!Directory.Exists(first.Point+"\\")||ejectItem.Text!=T("EjectDrive",first.Point))throw new Exception("single eject");
   await Run("unmount",()=>Eject(first));
   if(Directory.Exists(first.Point+"\\")||ejectItem.Enabled)throw new Exception("unmount failed");
+  foreach(var code in Lang.Codes){ChangeAppearance(code,"Light");CheckTrayLanguage();}
+  ChangeAppearance("zh-CN","Light");
   var parts=new List<Partition>();
   try{
    for(int i=0;i<2;i++){
@@ -174,15 +178,15 @@ partial class App {
    Automatic.IsChecked=true;ChangeOptions(Automatic,null);
    if(Remember.IsChecked!=true||VolumeOptions.Any())throw new Exception("Consent gate");
    var body=(FrameworkElement)win.Content;
-   body.Measure(new Size(1024,650));body.Arrange(new Rect(0,0,1024,650));body.UpdateLayout();
-   var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);bmp.Render(body);
+   body.Measure(new Size(1064,650));body.Arrange(new Rect(0,0,1064,650));body.UpdateLayout();
+   var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1064,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);bmp.Render(body);
    var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
    using(var f=File.Create("build/tests/preferences.png"))png.Save(f);
    await Run(Lang.T("Busy"),Mount);
    body.UpdateLayout();
    var field=(Border)Secret.Template.FindName("Field",Secret);
    if(Secret.Tag==null||field.BorderBrush.ToString()!="#FFD12D37"||Label("Status").Foreground!=ErrorColor)throw new Exception("Missing password warning");
-   var errorImage=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);errorImage.Render(body);
+   var errorImage=new System.Windows.Media.Imaging.RenderTargetBitmap(1064,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);errorImage.Render(body);
    var errorPng=new System.Windows.Media.Imaging.PngBitmapEncoder();errorPng.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(errorImage));
    using(var f=File.Create("build/tests/password-error.png"))errorPng.Save(f);
    Secret.Password="test";body.UpdateLayout();
@@ -196,7 +200,7 @@ partial class App {
    var mask=Label("SavedPasswordMask");
    body.UpdateLayout();
    if(mask.Visibility!=Visibility.Visible||mask.Text!="●●●●●●●●"||Secret.Password.Length!=0||mask.IsHitTestVisible)throw new Exception("Saved password mask");
-   var preview=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+   var preview=new System.Windows.Media.Imaging.RenderTargetBitmap(1064,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);
    preview.Render(body);
    var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(preview));
    using(var f=File.Create("build/tests/saved-mask.png"))encoder.Save(f);
@@ -230,7 +234,8 @@ partial class App {
    if(Btn("Browse").TranslatePoint(new Point(),pref).Y-pref.ActualHeight<18||
       Math.Abs(Btn("Forget").TranslatePoint(new Point(),pref).X+Btn("Forget").ActualWidth-pref.ActualWidth)>2)
      throw new Exception("Mounted layout");
-   var mounted=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);mounted.Render(body);
+   if(Label("MountHint").ActualHeight>24||Label("MountHint").ActualHeight<=0)throw new Exception("Default Chinese hint wraps");
+   var mounted=new System.Windows.Media.Imaging.RenderTargetBitmap(1064,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);mounted.Render(body);
    var shot=new System.Windows.Media.Imaging.PngBitmapEncoder();shot.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(mounted));
    using(var f=File.Create("build/tests/mounted.png"))shot.Save(f);
    CheckLanguages();
