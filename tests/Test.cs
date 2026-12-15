@@ -26,13 +26,13 @@ class Test {
   var part=LegacyLayout.Parse(1,layout,192).Single();
   if(part.Start!=offset||part.Length!=length||LegacyLayout.Parse(1,layout,191).Count!=0)throw new Exception("GPT 64-bit bounds");
   Console.WriteLine("GPT offsets PASS "+(IntPtr.Size*8)+" bit");
-  Verify("tests/files.hfs",0,"HFS");
-  Verify("tests/sample.apfs",0,"APFS");
+  Verify("tests/fixtures/files.hfs",0,"HFS");
+  Verify("tests/fixtures/sample.apfs",0,"APFS");
   string temp=Path.GetTempFileName();
   try{
    using(var f=File.OpenWrite(temp)){
     f.Position=1048576;
-    using(var src=File.OpenRead("tests/files.hfs"))src.CopyTo(f);
+    using(var src=File.OpenRead("tests/fixtures/files.hfs"))src.CopyTo(f);
    }
    Verify(temp,1048576,"HFS");
    try{Verify(temp,0,"HFS");throw new Exception("bad signature");}catch(IOException){}

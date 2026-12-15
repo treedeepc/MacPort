@@ -109,7 +109,7 @@ partial class App {
   try{
    await Task.Run(()=>{
 #if TEST
-    if(part.Id!=null&&part.Id.StartsWith("Fixture|")&&part.Path==Path.GetFullPath("tests/sample.apfs")){
+    if(part.Id!=null&&part.Id.StartsWith("Fixture|")&&part.Path==Path.GetFullPath("tests/fixtures/sample.apfs")){
      session.Start(part.Path,part.Start,part.Length);return;
     }
 #endif
@@ -351,7 +351,7 @@ partial class App {
    desktop.SessionEnding+=delegate{app.quitting=true;};
    app.win.Loaded+=async delegate{
     try{
-     await app.Image("tests/sample.apfs");
+     await app.Image("tests/fixtures/sample.apfs");
      await app.CheckPreferences();
      if(app.Letters.Items.Count==0)throw new Exception("no free test drive");
      app.Letters.SelectedIndex=app.Letters.Items.Count-1;
@@ -378,7 +378,7 @@ partial class App {
      app.win.Close();app.exitItem.PerformClick();
      if(app.tray!=null)throw new Exception("tray still active");
     }catch(Exception e){
-     File.WriteAllText("tests/tray-error.txt",e.ToString());Environment.ExitCode=1;
+     File.WriteAllText("build/tests/tray-error.txt",e.ToString());Environment.ExitCode=1;
      app.quitting=true;app.win.Close();
     }
    };
@@ -386,7 +386,7 @@ partial class App {
   }
   if(args.Length==1 && args[0]=="--check"){
    app.win.Dispatcher.InvokeAsync(async ()=>{await app.Scan();
-   await app.Image("tests/files.hfs");
+   await app.Image("tests/fixtures/files.hfs");
    app.Show("Studio");
    if(app.Files.Items.Count!=1)throw new Exception("Directory test");
    app.Files.SelectedIndex=0;
@@ -394,7 +394,7 @@ partial class App {
    body.Measure(new Size(1024,650));body.Arrange(new Rect(0,0,1024,650));body.UpdateLayout();
    var bmp=new RenderTargetBitmap(1024,650,96,96,PixelFormats.Pbgra32);bmp.Render(body);
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-   using(var f=File.Create("tests/preview.png"))png.Save(f);
+   using(var f=File.Create("build/tests/preview.png"))png.Save(f);
    var free=FreeLetters(new[]{"E:\\","m:\\","Z:\\"});
    if(String.Join("",free)!="D:F:G:H:I:J:K:L:N:O:P:Q:R:S:T:U:V:W:X:Y:")throw new Exception("Drive order");
    var picker=app.Letters;
@@ -405,13 +405,13 @@ partial class App {
    if(picker.Template.FindName("Arrow",picker)==null)throw new Exception("Arrow");
    var button=new RenderTargetBitmap(112,48,96,96,PixelFormats.Pbgra32);button.Render(picker);
    var preview=new PngBitmapEncoder();preview.Frames.Add(BitmapFrame.Create(button));
-   using(var f=File.Create("tests/letter.png"))preview.Save(f);
+   using(var f=File.Create("build/tests/letter.png"))preview.Save(f);
    var popup=(System.Windows.Controls.Primitives.Popup)picker.Template.FindName("PART_Popup",picker);
    var panel=(FrameworkElement)popup.Child;
    panel.Measure(new Size(112,300));panel.Arrange(new Rect(0,0,112,276));panel.UpdateLayout();
    var menu=new RenderTargetBitmap(112,276,96,96,PixelFormats.Pbgra32);menu.Render(panel);
    var shot=new PngBitmapEncoder();shot.Frames.Add(BitmapFrame.Create(menu));
-   using(var f=File.Create("tests/menu.png"))shot.Save(f);
+   using(var f=File.Create("build/tests/menu.png"))shot.Save(f);
    await app.Release();app.win.Dispatcher.InvokeShutdown();});System.Windows.Threading.Dispatcher.Run();return;
   }
 #endif

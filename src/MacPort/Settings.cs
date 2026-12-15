@@ -182,7 +182,7 @@ partial class App {
   image.Render(view);
   var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
   encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
-  using(var file=File.Create("tests/"+path+".png"))encoder.Save(file);
+  using(var file=File.Create("build/tests/"+path+".png"))encoder.Save(file);
  }
  void CheckLanguages(){
   if(Lang.Match("zh-HK")!="zh-TW"||Lang.Match("zh-SG")!="zh-CN"||Lang.Match("ar-EG")!="ar"||Lang.Match("sv-SE")!="en"||Lang.Match("pt-BR")!="pt")throw new Exception("Locale mapping");

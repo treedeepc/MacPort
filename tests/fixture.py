@@ -1,6 +1,6 @@
 import struct
 from pathlib import Path
-b=bytearray(Path("tests/sample.hfs").read_bytes())
+b=bytearray(Path("tests/fixtures/sample.hfs").read_bytes())
 p=struct.unpack_from(">I",b,1312)[0]*4096
 n=p+4096
 assert struct.unpack_from(">H",b,n+10)[0]==2
@@ -20,4 +20,4 @@ put(n+10,"H",3)
 put(n+38,"I",1)
 put(p+20,"I",3)
 put(1056,"I",1)
-Path("tests/files.hfs").write_bytes(b)
+Path("tests/fixtures/files.hfs").write_bytes(b)

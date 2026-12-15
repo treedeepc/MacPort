@@ -6,11 +6,12 @@ case "$1" in
  *) echo "Usage: bash native.sh x86|x64"; exit 1;;
 esac
 export PATH="/var/tmp/$tools/usr/bin:$PATH"
-root=$PWD/MacPort-0.6.0/$1
+cd "$(dirname "$0")/.."
+root=$PWD/build/bin/$1
 mkdir -p "$root"
 work=$(mktemp -d)
 cp -r third_party/apfs-fuse/{ApfsLib,Crypto} "$work/"
-cp reader.rc reader.cpp "$work/"
+cp src/Reader/reader.rc src/Reader/reader.cpp "$work/"
 cd "$work"
 # Only block reads are exposed by MacPort. No paths, stdin password prompts, disk image decoders or compression codecs.
 sed -i '/#include "DeviceWinFile.h"/,/^Device::Device()/c\Device::Device()' ApfsLib/Device.cpp

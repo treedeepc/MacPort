@@ -3,7 +3,7 @@ using System.IO;
 class Verify{
  static int Main(){
   using(var b=new Bridge()){
-   b.Start("tests/sample.apfs",0,67108864);
+   b.Start("tests/fixtures/sample.apfs",0,67108864);
    Console.WriteLine(b.Name);
    b.Unlock(new byte[0]);Console.WriteLine(b.List(2).Count);
    using(var drive=new MacDrive(b)){

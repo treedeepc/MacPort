@@ -3,9 +3,9 @@
  SetCompress off
  ${If} $1 < 528040
 !ifdef FULL
-  File "/oname=$PLUGINSDIR\ndp48.exe" "build/ndp48.exe"
+  File "/oname=$PLUGINSDIR\ndp48.exe" "deps/ndp48.exe"
 !else
-  File "build/FetchRuntime.exe"
+  File "build/installer/FetchRuntime.exe"
   download:
   DetailPrint "正在从微软下载并校验 .NET Framework 4.8（约 116 MB）…"
   StrCpy $0 -1
@@ -27,7 +27,7 @@
   ExecWait '"$PLUGINSDIR\ndp48.exe" /q /norestart' $0
   !insertmacro CheckResult ".NET Framework"
  ${EndIf}
- File "build/CloseMacPort.exe"
+ File "build/installer/CloseMacPort.exe"
  closeApp:
  DetailPrint "正在卸载 MacPort 挂载的盘符并退出程序…"
  StrCpy $0 -1

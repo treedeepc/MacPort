@@ -132,11 +132,11 @@ partial class App {
   if(groups.Count!=2||groups.Any(g=>g.DropDownItems.Count!=3)||!groups[0].Text.StartsWith(second.Point))throw new Exception("tray ordering");
   groups[1].DropDownItems[1].PerformClick();
   if(selected!=first||mounts.Count!=2)throw new Exception("detail selection");
-  await Image("tests/files.hfs");
+  await Image("tests/fixtures/files.hfs");
   if(vol==null||mounts.Count!=2)throw new Exception("switch to HFS");
   await Scan();
   if(mounts.Any(m=>!Directory.Exists(m.Point+"\\")))throw new Exception("scan dropped mount");
-  await Image("tests/sample.apfs");
+  await Image("tests/fixtures/sample.apfs");
   if(selected!=first)throw new Exception("duplicate mount");
   await Run("eject other",()=>Eject(second));
   if(selected!=first||Directory.Exists(second.Point+"\\")||!Directory.Exists(first.Point+"\\")||ejectItem.Text!=T("EjectDrive",first.Point))throw new Exception("single eject");
@@ -145,7 +145,7 @@ partial class App {
   var parts=new List<Partition>();
   try{
    for(int i=0;i<2;i++){
-    var p=new Partition{Id="Fixture|"+Guid.NewGuid().ToString("B"),Path=Path.GetFullPath("tests/sample.apfs"),Name="APFS test "+i,Length=67108864};
+    var p=new Partition{Id="Fixture|"+Guid.NewGuid().ToString("B"),Path=Path.GetFullPath("tests/fixtures/sample.apfs"),Name="APFS test "+i,Length=67108864};
     await Prepare(p);
     options.Save(true,first.Point,null);
     parts.Add(p);
@@ -161,7 +161,7 @@ partial class App {
  }
  async Task CheckPreferences(){
   string id="Fixture|"+Guid.NewGuid().ToString("B");
-  var p=new Partition{Id=id,FormatName="APFS",DiskNumber=1,PartitionNumber=1,Path=Path.GetFullPath("tests/sample.apfs"),Length=67108864};
+  var p=new Partition{Id=id,FormatName="APFS",DiskNumber=1,PartitionNumber=1,Path=Path.GetFullPath("tests/fixtures/sample.apfs"),Length=67108864};
   var parts=new List<Partition>{p};
   try{
    if(bridge.VolumeId==Guid.Empty)throw new Exception("No volume UUID");
@@ -177,14 +177,14 @@ partial class App {
    body.Measure(new Size(1024,650));body.Arrange(new Rect(0,0,1024,650));body.UpdateLayout();
    var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);bmp.Render(body);
    var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
-   using(var f=File.Create("tests/preferences.png"))png.Save(f);
+   using(var f=File.Create("build/tests/preferences.png"))png.Save(f);
    await Run(Lang.T("Busy"),Mount);
    body.UpdateLayout();
    var field=(Border)Secret.Template.FindName("Field",Secret);
    if(Secret.Tag==null||field.BorderBrush.ToString()!="#FFD12D37"||Label("Status").Foreground!=ErrorColor)throw new Exception("Missing password warning");
    var errorImage=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);errorImage.Render(body);
    var errorPng=new System.Windows.Media.Imaging.PngBitmapEncoder();errorPng.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(errorImage));
-   using(var f=File.Create("tests/password-error.png"))errorPng.Save(f);
+   using(var f=File.Create("build/tests/password-error.png"))errorPng.Save(f);
    Secret.Password="test";body.UpdateLayout();
    if(Secret.Tag!=null||field.BorderBrush.ToString()=="#FFD12D37"||Label("Status").Foreground==ErrorColor)throw new Exception("Password error reset");
    Secret.Clear();
@@ -199,7 +199,7 @@ partial class App {
    var preview=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);
    preview.Render(body);
    var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(preview));
-   using(var f=File.Create("tests/saved-mask.png"))encoder.Save(f);
+   using(var f=File.Create("build/tests/saved-mask.png"))encoder.Save(f);
    Secret.Password="replacement";
    if(mask.Visibility!=Visibility.Collapsed)throw new Exception("Mask overlaps input");
    Secret.Clear();
@@ -232,13 +232,13 @@ partial class App {
      throw new Exception("Mounted layout");
    var mounted=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);mounted.Render(body);
    var shot=new System.Windows.Media.Imaging.PngBitmapEncoder();shot.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(mounted));
-   using(var f=File.Create("tests/mounted.png"))shot.Save(f);
+   using(var f=File.Create("build/tests/mounted.png"))shot.Save(f);
    CheckLanguages();
    bridge.Locked=false;options.Save(true,letter,null);RefreshOptions();
    Automatic.IsChecked=false;ChangeOptions(Automatic,null);
    if(VolumeOptions.Any())throw new Exception("Disable auto");
    await Eject(selected);
-   await Image("tests/sample.apfs");
+   await Image("tests/fixtures/sample.apfs");
   }finally{Registry.CurrentUser.DeleteSubKeyTree(VolumeOptions.Root,false);}
  }
 #endif

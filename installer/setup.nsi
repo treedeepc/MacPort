@@ -1,4 +1,5 @@
 Unicode true
+!cd ".."
 !include MUI2.nsh
 !include x64.nsh
 !include LogicLib.nsh
@@ -22,7 +23,7 @@ Unicode true
  !define TITLE "轻量版"
  !define DEPS "包含 WinFsp。缺少 .NET Framework 4.8 时将从微软自动下载并安装（约 116 MB）。"
 !endif
-Name "MacPort 0.6.0 ${ARCH} ${TITLE}"
+Name "MacPort 0.6.0"
 OutFile "dist/MacPort-0.6.0-${ARCH}-${FLAVOR}.exe"
 InstallDir "$PROGRAMFILES\MacPort"
 RequestExecutionLevel admin
@@ -34,8 +35,8 @@ VIAddVersionKey "ProductName" "MacPort"
 VIAddVersionKey "FileDescription" "MacPort Windows ${ARCH} ${TITLE}"
 VIAddVersionKey "FileVersion" "0.6.0"
 VIAddVersionKey "LegalCopyright" "MacPort"
-!define MUI_ICON "MacPort.ico"
-!define MUI_UNICON "MacPort.ico"
+!define MUI_ICON "assets/MacPort.ico"
+!define MUI_UNICON "assets/MacPort.ico"
 !define MUI_WELCOMEPAGE_TITLE "欢迎安装 MacPort"
 !define MUI_WELCOMEPAGE_TEXT "在 Windows 中只读挂载 APFS 磁盘，浏览 HFS+ 文件。$\r$\n$\r$\n${BITS} 位${TITLE}。${DEPS}Windows 7 请先安装 SP1、SHA-2 支持和根证书更新。$\r$\n$\r$\n安装时会自动卸载 MacPort 挂载的盘符并退出程序。请先完成复制并关闭盘符中的文件。"
 !insertmacro MUI_PAGE_WELCOME
@@ -46,13 +47,13 @@ VIAddVersionKey "LegalCopyright" "MacPort"
 !define MUI_LICENSEPAGE_CHECKBOX
 !define MUI_LICENSEPAGE_CHECKBOX_TEXT "我已阅读并同意《MacPort 最终用户许可协议》"
 !define MUI_LICENSEPAGE_BUTTON "下一步(&N) >"
-!insertmacro MUI_PAGE_LICENSE "EULA.txt"
+!insertmacro MUI_PAGE_LICENSE "docs/EULA.txt"
 !define MUI_PAGE_HEADER_TEXT "隐私政策"
 !define MUI_PAGE_HEADER_SUBTEXT "了解 MacPort 如何读取磁盘和保存本机设置。"
 !define MUI_LICENSEPAGE_TEXT_TOP "请阅读以下隐私政策。"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "点击「安装」开始安装。记住密码和自动挂载默认关闭。"
 !define MUI_LICENSEPAGE_BUTTON "安装(&I)"
-!insertmacro MUI_PAGE_LICENSE "Privacy.txt"
+!insertmacro MUI_PAGE_LICENSE "docs/Privacy.txt"
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TEXT "MacPort 已安装完成。点击「完成」退出安装向导。"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\MacPort.exe"
@@ -113,7 +114,7 @@ FunctionEnd
   Abort
  ${EndIf}
 !macroend
-!include Runtime.nsh
+!include "installer/Runtime.nsh"
 Section "MacPort"
  InitPluginsDir
  ${If} ${RunningX64}
@@ -135,7 +136,7 @@ Section "MacPort"
  ${EndIf}
  ${If} $2 < 131074
   DetailPrint "正在安装 WinFsp 文件系统驱动"
-  File "/oname=$PLUGINSDIR\winfsp.msi" "build/winfsp.msi"
+  File "/oname=$PLUGINSDIR\winfsp.msi" "deps/winfsp.msi"
   StrCpy $0 -1
   ExecWait '"$SYSDIR\msiexec.exe" /i "$PLUGINSDIR\winfsp.msi" /qn /norestart' $0
   !insertmacro CheckResult "WinFsp"
@@ -147,17 +148,17 @@ Section "MacPort"
  ${EndIf}
  SetCompress auto
  SetOutPath "$INSTDIR"
- File "MacPort-0.6.0/${ARCH}/MacPort.exe"
- File "MacPort-0.6.0/${ARCH}/MacPortReader.exe"
- File "MacPort-0.6.0/${ARCH}/7z.dll"
- File "winfsp-msil.dll"
- File "MacPort.ico"
- File "build/7-Zip-License.txt"
- File "build/WinFsp-License.txt"
+ File "build/bin/${ARCH}/MacPort.exe"
+ File "build/bin/${ARCH}/MacPortReader.exe"
+ File "build/bin/${ARCH}/7z.dll"
+ File "deps/winfsp-msil.dll"
+ File "assets/MacPort.ico"
+ File "deps/7-Zip-License.txt"
+ File "deps/WinFsp-License.txt"
  File "/oname=APFS-License.txt" "third_party/apfs-fuse/LICENSE"
- File "使用说明.txt"
- File "EULA.txt"
- File "Privacy.txt"
+ File "docs/使用说明.txt"
+ File "docs/EULA.txt"
+ File "docs/Privacy.txt"
  ; Remove the source archive installed by earlier MacPort versions.
  Delete "$INSTDIR\ReaderSource.zip"
  WriteUninstaller "$INSTDIR\Uninstall.exe"

@@ -1,8 +1,8 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
-$src=[Drawing.Image]::FromFile("$PSScriptRoot\MacPort.png")
+$src=[Drawing.Image]::FromFile("$PSScriptRoot\..\assets\MacPort.png")
 $sizes=16,20,24,32,40,48,64,96,128,256
-$writer=[IO.BinaryWriter]::new([IO.File]::Create("$PSScriptRoot\MacPort.ico"))
+$writer=[IO.BinaryWriter]::new([IO.File]::Create("$PSScriptRoot\..\assets\MacPort.ico"))
 try{
  $writer.Write([uint16]0);$writer.Write([uint16]1);$writer.Write([uint16]$sizes.Length)
  $pos=6+16*$sizes.Length
