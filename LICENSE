@@ -1,0 +1,43 @@
+MacPort | Component licensing notice
+
+Copyright (c) 2026 TreeDeep. All rights reserved in original MacPort
+materials except where a component-specific license applies.
+
+1. MacPort client and project materials
+
+TreeDeep reserves all rights in its original Windows client (src/MacPort),
+installer, scripts, tests, documentation and artwork, except where specific
+license notices apply. Publication of this source does not grant a general
+license to use, modify, redistribute or sublicense those materials.
+Rights granted by applicable law, GitHub's terms, or separate agreements
+remain unaffected. See docs/EULA.txt for use of the packaged test build.
+
+2. MacPortReader
+
+The MacPortReader C++ source (src/Reader/reader.cpp) is licensed under
+the GNU General Public License, version 2 or, at your option, any later
+version (SPDX-License-Identifier: GPL-2.0-or-later). The GPL version 2
+text is in third_party/apfs-fuse/LICENSE. This code is provided without
+warranty as described in that license.
+
+3. Third-party software
+
+Third-party materials remain under their respective licenses. The
+reservation of rights above and MacPort's EULA do not limit those grants.
+
+* apfs-fuse and its bundled components: see third_party/apfs-fuse/LICENSE
+  and the notices in individual source files.
+  https://github.com/sgan81/apfs-fuse
+* WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos
+  https://github.com/winfsp/winfsp
+  GPLv3 with a conditional FLOSS exception. See docs/licenses/WinFsp-License.txt.
+  This notice grants no commercial WinFsp license. The proprietary client
+  cannot rely on the FLOSS exception. Confirm appropriate licensing before
+  distributing a build linked with WinFsp or bundling its installer.
+* 7-Zip (7z.dll): see docs/licenses/7-Zip-License.txt for the applicable
+  LGPL, BSD and unRAR terms. https://www.7-zip.org/
+* Microsoft .NET Framework 4.8 is subject to Microsoft's own terms.
+  Refer to the runtime installer for its license.
+
+To request permission for TreeDeep materials, contact the provider
+through the channel from which you obtained MacPort.
