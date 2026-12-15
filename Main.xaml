@@ -1,0 +1,175 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MacPort   ·   Mac 磁盘挂载" Width="1040" Height="690" MinWidth="900" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="#F5F7FA" Foreground="#172E42">
+<Window.Resources>
+<Style TargetType="Button">
+ <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#24435A"/><Setter Property="Padding" Value="17,10"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value="0.42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="GridViewColumnHeader"><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="9,10"/><Setter Property="Background" Value="#F6F8FA"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="#576F80"/></Style>
+<Style TargetType="ListViewItem"><Setter Property="Height" Value="43"/></Style>
+<Style x:Key="DrivePicker" TargetType="ComboBox">
+ <Setter Property="FontFamily" Value="Segoe UI"/>
+ <Setter Property="FontSize" Value="16"/>
+ <Setter Property="Foreground" Value="#17394B"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="MaxDropDownHeight" Value="276"/>
+ <Setter Property="ItemContainerStyle">
+  <Setter.Value>
+   <Style TargetType="ComboBoxItem">
+    <Setter Property="Template">
+     <Setter.Value>
+      <ControlTemplate TargetType="ComboBoxItem">
+       <Border Name="Row" Background="Transparent" CornerRadius="5" Height="33" Padding="10,0">
+        <Grid>
+         <ContentPresenter VerticalAlignment="Center"/>
+         <Path Name="Check" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Data="M0 5 L4 9 L12 1" Stroke="#087A71" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        </Grid>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#EDF4F7"/></Trigger>
+        <Trigger Property="IsSelected" Value="True">
+         <Setter TargetName="Row" Property="Background" Value="#D9F5ED"/>
+         <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+         <Setter Property="Foreground" Value="#056D63"/>
+         <Setter Property="FontWeight" Value="SemiBold"/>
+        </Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate>
+     </Setter.Value>
+    </Setter>
+   </Style>
+  </Setter.Value>
+ </Setter>
+ <Setter Property="Template">
+  <Setter.Value>
+   <ControlTemplate TargetType="ComboBox">
+    <Grid SnapsToDevicePixels="True">
+     <Border Name="Frame" CornerRadius="7" Background="White" BorderBrush="#A8BFCC" BorderThickness="1"/>
+     <ContentPresenter Margin="15,0,40,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+     <Path Name="Arrow" HorizontalAlignment="Right" Margin="0,0,15,0" VerticalAlignment="Center" Data="M1 1 L7 7 L13 1" Stroke="#35586C" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <Popup Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+      <Border Background="White" BorderThickness="1" BorderBrush="#B5CBD4" CornerRadius="8" Padding="5" Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+       <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#087A71"/></Trigger>
+     <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#087A71"/><Setter TargetName="Frame" Property="BorderThickness" Value="2"/></Trigger>
+     <Trigger Property="IsDropDownOpen" Value="True">
+      <Setter TargetName="Frame" Property="BorderBrush" Value="#087A71"/>
+      <Setter TargetName="Arrow" Property="Stroke" Value="#087A71"/>
+      <Setter TargetName="Arrow" Property="Data" Value="M1 7 L7 1 L13 7"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value>
+ </Setter>
+</Style>
+<Style TargetType="CheckBox">
+ <Setter Property="Foreground" Value="#284757"/>
+ <Setter Property="Template"><Setter.Value>
+  <ControlTemplate TargetType="CheckBox">
+   <StackPanel Orientation="Horizontal" Background="Transparent" Height="29">
+    <Border Name="Track" Width="36" Height="20" CornerRadius="10" Background="#B0C1CB" VerticalAlignment="Center">
+     <Ellipse Name="Thumb" Width="14" Height="14" Fill="White" Margin="3" HorizontalAlignment="Left"/>
+    </Border>
+    <ContentPresenter VerticalAlignment="Center" Margin="8,0,5,0"/>
+   </StackPanel>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#087A71"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value="0.85"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+ </Setter.Value></Setter>
+</Style>
+</Window.Resources>
+<Grid Name="Body" Background="#F5F7FA">
+<Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="#102C40" Padding="20,29,20,22">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal"><Image Name="BrandIcon" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Margin="11,0" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Foreground="White" Text="MacPort"/></StackPanel>
+<TextBlock Foreground="#92AFC1" Margin="1,38,0,13" Text="Mac 磁盘分区" FontSize="13"/>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom">
+<Button Name="Scan" Background="#24475D" Foreground="White" Content="重新检测设备" Margin="0,0,0,10"/>
+<Button Name="Image" Background="#5BDFC2" Foreground="#0F3741" FontWeight="SemiBold" Content="打开分区镜像"/>
+<Button Name="About" ToolTip="关于 MacPort" AutomationProperties.Name="关于 MacPort" Content="0.5.1   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,16,0,2" Background="Transparent" Foreground="#91AEBF"/>
+</StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Devices"/></ScrollViewer>
+</DockPanel></Border>
+<Grid Grid.Column="1" Margin="31,28">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel><Border DockPanel.Dock="Right" Background="#DBF4ED" CornerRadius="14" VerticalAlignment="Center" Padding="13,6"><TextBlock Foreground="#0A7365" FontSize="12" Text="●   只读模式"/></Border><TextBlock Name="Title" Text="文件浏览" FontSize="25" FontWeight="Bold" TextTrimming="CharacterEllipsis"/></DockPanel>
+<TextBlock Name="Details" Grid.Row="1" Margin="0,8,0,22" Foreground="#61788B" Text="挂载 APFS 磁盘到 Windows 资源管理器" TextTrimming="CharacterEllipsis"/>
+<Border Grid.Row="2" Background="White" BorderThickness="1" BorderBrush="#E1E7EC" CornerRadius="14">
+<Grid>
+<StackPanel Name="MountPanel" Margin="28,20" Visibility="Collapsed" VerticalAlignment="Center">
+<DockPanel><TextBlock Name="State" FontWeight="Bold" FontSize="20"/><TextBlock Name="Encryption" Foreground="#0B7969" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+<ProgressBar Name="Space" Height="9" Margin="0,17,0,8" Foreground="#0B907D" Background="#EAF1F5" BorderThickness="0"/>
+<TextBlock Name="Capacity" Foreground="#526B80"/>
+<Border Background="#F3F7FA" CornerRadius="8" Margin="0,16" Padding="15,12"><TextBlock Foreground="#36556B" TextWrapping="Wrap" LineHeight="22" Text="只读挂载后，可在「此电脑」中浏览和复制普通文件。请先卸载其他软件中的同一卷。部分压缩文件和特殊文件暂不支持。"/></Border>
+<StackPanel Name="Controls">
+<StackPanel Name="UnlockPanel">
+<TextBlock Name="PasswordTitle" Text="APFS 卷密码" Margin="0,0,0,6"/>
+<PasswordBox Name="Secret" FontSize="16" Padding="10,7" MaxLength="256" PasswordChar="●" AutomationProperties.Name="APFS 卷密码">
+ <PasswordBox.Template>
+  <ControlTemplate TargetType="PasswordBox">
+   <Border Name="Field" CornerRadius="4" Background="White" BorderBrush="#BAD0DC" BorderThickness="1" Padding="{TemplateBinding Padding}">
+    <ScrollViewer Name="PART_ContentHost"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#087A71"/></Trigger>
+    <Trigger Property="Tag" Value="Error">
+     <Setter TargetName="Field" Property="BorderBrush" Value="#D12D37"/>
+     <Setter TargetName="Field" Property="Background" Value="#FFF2F2"/>
+     <Setter TargetName="Field" Property="BorderThickness" Value="2"/>
+     <Setter TargetName="Field" Property="Padding" Value="9,6"/>
+    </Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+ </PasswordBox.Template>
+</PasswordBox>
+</StackPanel>
+</StackPanel>
+<DockPanel Name="Preferences" LastChildFill="False" Margin="0,12,0,0" Visibility="Collapsed">
+ <CheckBox Name="Remember" Content="记住密码" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" Margin="0,0,18,0" ToolTip="成功挂载后，用当前 Windows 账户加密保存密码"/>
+ <CheckBox Name="Automatic" Content="自动挂载" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" ToolTip="MacPort 启动或重新接入硬盘时挂载。加密卷需记住密码，Windows 可能请求授权。"/>
+ <Button Name="Forget" DockPanel.Dock="Right" Content="清除保存密码" ToolTip="仅清除此电脑上保存的密码并关闭自动挂载，不会修改硬盘密码。" Padding="8,4,0,4" Margin="18,0,0,0" FontSize="13" Foreground="#087A71" Visibility="Collapsed"/>
+</DockPanel><StackPanel Name="MountActions" Orientation="Horizontal" Margin="0,16,0,0">
+<ComboBox Name="Letter" Width="112" Style="{StaticResource DrivePicker}" AutomationProperties.Name="挂载盘符"/>
+<Button Name="Mount" Margin="12,0" Padding="24,11" Background="#087A71" Foreground="White" Content="挂载"/>
+</StackPanel>
+<StackPanel Name="Mounted" Margin="0,20,0,0" Visibility="Collapsed" Orientation="Horizontal"><Button Name="Browse" Background="#087A71" Foreground="White" Content="在资源管理器中打开"/><Button Margin="12,0,0,0" Name="Eject" Background="#EAF1F5" Content="卸载盘符"/></StackPanel>
+</StackPanel>
+<StackPanel Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
+<Viewbox Width="172" Height="126"><Canvas Width="180" Height="130">
+<Ellipse Width="164" Height="29" Canvas.Left="8" Canvas.Top="96" Fill="#E9F1F5"/>
+<Path Fill="#174962" Data="M23 81 L157 81 V99 Q157 111 144 111 H36 Q23 111 23 99 Z"/>
+<Path Stroke="#80ACBC" StrokeThickness="1.5" Data="M24 80 L45 26 Q48 19 57 19 H123 Q132 19 135 26 L156 80 Q159 92 145 92 H35 Q21 92 24 80Z"><Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1"><GradientStop Color="#E5F2FA" Offset="0"/><GradientStop Color="#98C0D1" Offset="1"/></LinearGradientBrush></Path.Fill></Path>
+<Rectangle Canvas.Left="38" Canvas.Top="99" Width="39" Height="4" RadiusX="2" RadiusY="2" Fill="#082C41"/>
+<Ellipse Canvas.Left="135" Canvas.Top="98" Width="6" Height="6" Fill="#5DF8C8"/>
+<Path Data="M73 57 H106 M97 49 L106 57 L97 65" StrokeThickness="4" Stroke="#396F87" StrokeLineJoin="Round"/>
+</Canvas></Viewbox>
+<TextBlock Name="Prompt" Text="连接 Mac 移动硬盘" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,10"/>
+<TextBlock TextAlignment="Center" Foreground="#63798A" LineHeight="25" Text="接入移动硬盘后，点击左侧「重新检测设备」。&#10;也可以打开 APFS 或 HFS+ 原始分区镜像。"/>
+</StackPanel>
+<DockPanel Name="Browser" Visibility="Collapsed" Margin="15">
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,13">
+<Button Name="Up" Content="↑  上一级" Background="#EFF4F7"/>
+<Button Name="Export" Content="复制到 Windows" DockPanel.Dock="Right" Foreground="White" Background="#087A71"/>
+<TextBlock Name="Location" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="14,0"/>
+</DockPanel>
+<ListView Name="Files" SelectionMode="Single" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+<ListView.View><GridView AllowsColumnReorder="False">
+<GridViewColumn Header="名称" Width="340"><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Path Data="{Binding Icon}" Stroke="#138B80" StrokeThickness="1.4" StrokeLineJoin="Round" Width="18" Height="18" VerticalAlignment="Center" Margin="0,1,12,0"/><TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="280"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+<GridViewColumn Header="类型" Width="128" DisplayMemberBinding="{Binding Kind}"/><GridViewColumn Header="大小" Width="112" DisplayMemberBinding="{Binding Size}"/>
+</GridView></ListView.View></ListView>
+</DockPanel>
+</Grid></Border>
+<StackPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock Name="Status" Foreground="#335A70" TextWrapping="Wrap"/><TextBlock Margin="0,7,0,0" FontSize="12" Foreground="#8A5C29" Text="若 Windows 提示初始化、格式化或修复磁盘，请取消。"/></StackPanel>
+</Grid></Grid></Window>
