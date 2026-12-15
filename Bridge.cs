@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using System.IO;
 using System.Diagnostics;
@@ -30,7 +30,7 @@ class Bridge:IDisposable{
   child=Process.Start(psi);child.BeginErrorReadLine();
   tx=new BinaryWriter(child.StandardInput.BaseStream);rx=new BinaryReader(child.StandardOutput.BaseStream);
   long code=Next();
-  if(code!=8 && code!=10)throw new IOException("APFS error "+code);
+  if(code!=8 && code!=10)throw new IOException(Lang.T("FormatError")+" (APFS "+code+")");
   Locked=code==8;Name=Text();Allocated=rx.ReadInt64();VolumeId=new Guid(rx.ReadBytes(16));
  }
  string Text(){
@@ -41,11 +41,11 @@ class Bridge:IDisposable{
   long code;
   while((code=rx.ReadInt64())==1){
    long at=rx.ReadInt64(),n=rx.ReadInt64();
-   if(at<0||n<1||n>1048576||at>Capacity-n)throw new IOException("Invalid offset");
+   if(at<0||n<1||n>1048576||at>Capacity-n)throw new IOException(Lang.T("ReadError")+" (offset)");
    while(n>0){
     int chunk=(int)Math.Min(n,bytes.Length);
     if(remote!=null)remote.Fetch(at,bytes,chunk);else{
-    if(source.Seek(at,0,IntPtr.Zero)!=0||source.Read(temp,(uint)chunk,IntPtr.Zero)!=0)throw new IOException("Device read failed");
+    if(source.Seek(at,0,IntPtr.Zero)!=0||source.Read(temp,(uint)chunk,IntPtr.Zero)!=0)throw new IOException(Lang.T("ReadError"));
     Marshal.Copy(temp,bytes,0,chunk);}
     tx.Write(bytes,0,chunk);n-=chunk;at+=chunk;
    }
@@ -56,8 +56,8 @@ class Bridge:IDisposable{
  public void Unlock(byte[] pass){
   try{tx.Write((long)pass.Length);tx.Write(pass);tx.Flush();}finally{Array.Clear(pass,0,pass.Length);}
   long result=Next();
-  if(result==9&&Locked)throw new PasswordError("未能解锁 APFS 卷，请核对密码后重新输入。");
-  if(result!=4)throw new IOException("无法打开卷。");
+  if(result==9&&Locked)throw new PasswordError(Lang.T("Wrong"));
+  if(result!=4)throw new IOException(Lang.T("FormatError"));
  }
  public List<Node> List(long id){
   lock(this){
@@ -66,7 +66,7 @@ class Bridge:IDisposable{
    while((code=Next())==2){
     items.Add(new Node{Id=rx.ReadInt64(),Kind=rx.ReadInt64(),Size=rx.ReadInt64(),Name=Text()});
    }
-   if(code!=4)throw new IOException("Directory read error");
+   if(code!=4)throw new IOException(Lang.T("ReadError"));
    return items;
   }
  }
@@ -85,7 +85,3 @@ class Bridge:IDisposable{
   if(temp!=IntPtr.Zero){Marshal.FreeHGlobal(temp);temp=IntPtr.Zero;}
  }
 }
-
-
-
-

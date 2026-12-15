@@ -22,17 +22,17 @@ Unicode true
  !define TITLE "轻量版"
  !define DEPS "包含 WinFsp。缺少 .NET Framework 4.8 时将从微软自动下载并安装（约 116 MB）。"
 !endif
-Name "MacPort 0.5.2 ${ARCH} ${TITLE}"
-OutFile "dist/MacPort-0.5.2-${ARCH}-${FLAVOR}.exe"
+Name "MacPort 0.6.0 ${ARCH} ${TITLE}"
+OutFile "dist/MacPort-0.6.0-${ARCH}-${FLAVOR}.exe"
 InstallDir "$PROGRAMFILES\MacPort"
 RequestExecutionLevel admin
 SetCompressor zlib
-VIProductVersion "0.5.2.0"
+VIProductVersion "0.6.0.0"
 VIAddVersionKey "CompanyName" "TreeDeep"
-VIAddVersionKey "ProductVersion" "0.5.2"
+VIAddVersionKey "ProductVersion" "0.6.0"
 VIAddVersionKey "ProductName" "MacPort"
 VIAddVersionKey "FileDescription" "MacPort Windows ${ARCH} ${TITLE}"
-VIAddVersionKey "FileVersion" "0.5.2"
+VIAddVersionKey "FileVersion" "0.6.0"
 VIAddVersionKey "LegalCopyright" "MacPort"
 !define MUI_ICON "MacPort.ico"
 !define MUI_UNICON "MacPort.ico"
@@ -147,9 +147,9 @@ Section "MacPort"
  ${EndIf}
  SetCompress auto
  SetOutPath "$INSTDIR"
- File "MacPort-0.5.2/${ARCH}/MacPort.exe"
- File "MacPort-0.5.2/${ARCH}/MacPortReader.exe"
- File "MacPort-0.5.2/${ARCH}/7z.dll"
+ File "MacPort-0.6.0/${ARCH}/MacPort.exe"
+ File "MacPort-0.6.0/${ARCH}/MacPortReader.exe"
+ File "MacPort-0.6.0/${ARCH}/7z.dll"
  File "winfsp-msil.dll"
  File "MacPort.ico"
  File "build/7-Zip-License.txt"
@@ -165,13 +165,17 @@ Section "MacPort"
  CreateShortcut "$SMPROGRAMS\MacPort.lnk" "$INSTDIR\MacPort.exe"
  WriteRegStr HKLM "${UNKEY}" "DisplayName" "MacPort"
  WriteRegStr HKLM "${UNKEY}" "Publisher" "TreeDeep"
- WriteRegStr HKLM "${UNKEY}" "DisplayVersion" "0.5.2"
+ WriteRegStr HKLM "${UNKEY}" "DisplayVersion" "0.6.0"
  WriteRegStr HKLM "${UNKEY}" "DisplayIcon" "$INSTDIR\MacPort.exe"
  WriteRegStr HKLM "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKLM "${UNKEY}" "NoModify" 1
  WriteRegDWORD HKLM "${UNKEY}" "NoRepair" 1
 SectionEnd
 Section "Uninstall"
+ ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MacPort"
+ ${If} $0 == '"$INSTDIR\MacPort.exe" --tray'
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MacPort"
+ ${EndIf}
  SetShellVarContext all
  ${If} ${RunningX64}
   SetRegView 64

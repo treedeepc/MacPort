@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
@@ -25,13 +25,13 @@ class DiskPipe:IDisposable{
   var start=new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName,"--device "+token+" "+Process.GetCurrentProcess().Id);
   start.UseShellExecute=true;start.Verb="runas";start.WindowStyle=ProcessWindowStyle.Hidden;
   using(var proc=Process.Start(start)){
-   if(!pending.AsyncWaitHandle.WaitOne(15000))throw new IOException("设备读取组件启动超时");
+   if(!pending.AsyncWaitHandle.WaitOne(15000))throw new IOException(Lang.T("Timeout"));
    pipe.EndWaitForConnection(pending);
-   uint pid;if(!GetNamedPipeClientProcessId(pipe.SafePipeHandle,out pid)||pid!=proc.Id)throw new IOException("设备读取进程不匹配");
+   uint pid;if(!GetNamedPipeClientProcessId(pipe.SafePipeHandle,out pid)||pid!=proc.Id)throw new IOException(Lang.T("Mismatch"));
   }
   tx=new BinaryWriter(pipe);rx=new BinaryReader(pipe);
   tx.Write(p.Id);tx.Write(p.Path);tx.Write(p.Start);tx.Write(p.Length);tx.Flush();
-  if(rx.ReadByte()!=1)throw new IOException("分区状态已变化或设备不可读");
+  if(rx.ReadByte()!=1)throw new IOException(Lang.T("Changed"));
  }
  public void Fetch(long at,byte[] buf,int n){
   tx.Write(at);tx.Write(n);tx.Flush();

@@ -1,10 +1,10 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MacPort   ·   Mac 磁盘挂载" Width="1040" Height="690" MinWidth="900" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="#F5F7FA" Foreground="#172E42">
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MacPort" Width="1040" Height="690" MinWidth="900" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}">
 <Window.Resources>
 <ControlTemplate x:Key="PartitionButton" TargetType="Button">
  <Border Name="Tile" CornerRadius="7" Background="{TemplateBinding Background}" Padding="10,10,6,10">
   <Grid>
    <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
-   <Viewbox Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False">
+   <Viewbox FlowDirection="LeftToRight" Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False">
     <Canvas Width="32" Height="32">
      <Path Fill="#122D41" Stroke="#C3DFEC" StrokeThickness="1.4" Data="M1,20 L5,6 Q5.6,4 8,4 H24 Q26.4,4 27,6 L31,20 V25 Q31,28 28,28 H4 Q1,28 1,25 Z"/>
      <Path Data="M1.8,19.8 L5.8,6 Q6.2,4.7 8,4.7 H24 Q25.8,4.7 26.2,6 L30.2,19.8 Z">
@@ -14,7 +14,7 @@
      <Ellipse Name="Light" Canvas.Left="4" Canvas.Top="21.5" Width="4" Height="4" Fill="#8CA0AE"/>
     </Canvas>
    </Viewbox>
-   <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+   <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
   </Grid>
  </Border>
  <ControlTemplate.Triggers>
@@ -23,20 +23,20 @@
  </ControlTemplate.Triggers>
 </ControlTemplate>
 <Style TargetType="Button">
- <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#24435A"/><Setter Property="Padding" Value="17,10"/>
+ <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="17,10"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value="0.42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
 </Style>
-<Style TargetType="GridViewColumnHeader"><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="9,10"/><Setter Property="Background" Value="#F6F8FA"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="#576F80"/></Style>
+<Style TargetType="GridViewColumnHeader"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="9,10"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="BorderThickness" Value="0"/></Style>
 <Style TargetType="ListViewItem"><Setter Property="Height" Value="43"/></Style>
 <Style x:Key="DrivePicker" TargetType="ComboBox">
  <Setter Property="FontFamily" Value="Segoe UI"/>
  <Setter Property="FontSize" Value="16"/>
- <Setter Property="Foreground" Value="#17394B"/>
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
  <Setter Property="Cursor" Value="Hand"/>
  <Setter Property="MaxDropDownHeight" Value="276"/>
  <Setter Property="ItemContainerStyle">
   <Setter.Value>
-   <Style TargetType="ComboBoxItem">
+   <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Template">
      <Setter.Value>
       <ControlTemplate TargetType="ComboBoxItem">
@@ -47,11 +47,11 @@
         </Grid>
        </Border>
        <ControlTemplate.Triggers>
-        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#EDF4F7"/></Trigger>
+        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Soft}"/></Trigger>
         <Trigger Property="IsSelected" Value="True">
-         <Setter TargetName="Row" Property="Background" Value="#D9F5ED"/>
+         <Setter TargetName="Row" Property="Background" Value="{DynamicResource Tint}"/>
          <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
-         <Setter Property="Foreground" Value="#056D63"/>
+         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
          <Setter Property="FontWeight" Value="SemiBold"/>
         </Trigger>
        </ControlTemplate.Triggers>
@@ -65,14 +65,14 @@
   <Setter.Value>
    <ControlTemplate TargetType="ComboBox">
     <Grid SnapsToDevicePixels="True">
-     <Border Name="Frame" CornerRadius="7" Background="White" BorderBrush="#A8BFCC" BorderThickness="1"/>
+     <Border Name="Frame" CornerRadius="7" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="1"/>
      <ContentPresenter Margin="15,0,40,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
-     <Path Name="Arrow" HorizontalAlignment="Right" Margin="0,0,15,0" VerticalAlignment="Center" Data="M1 1 L7 7 L13 1" Stroke="#35586C" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     <Path Name="Arrow" HorizontalAlignment="Right" Margin="0,0,15,0" VerticalAlignment="Center" Data="M1 1 L7 7 L13 1" Stroke="{DynamicResource Text}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
      <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
      </ToggleButton>
      <Popup Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
-      <Border Background="White" BorderThickness="1" BorderBrush="#B5CBD4" CornerRadius="8" Padding="5" Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+      <Border Background="{DynamicResource Card}" BorderThickness="1" BorderBrush="{DynamicResource Border}" CornerRadius="8" Padding="5" Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
        <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
       </Border>
      </Popup>
@@ -91,7 +91,7 @@
  </Setter>
 </Style>
 <Style TargetType="CheckBox">
- <Setter Property="Foreground" Value="#284757"/>
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
  <Setter Property="Template"><Setter.Value>
   <ControlTemplate TargetType="CheckBox">
    <StackPanel Orientation="Horizontal" Background="Transparent" Height="29">
@@ -109,47 +109,51 @@
  </Setter.Value></Setter>
 </Style>
 </Window.Resources>
-<Grid Name="Body" Background="#F5F7FA">
+<Grid FlowDirection="LeftToRight"><Grid Name="Body" Background="{DynamicResource Canvas}">
 <Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition/></Grid.ColumnDefinitions>
 <Border Background="#102C40" Padding="20,29,20,22">
 <DockPanel>
 <StackPanel DockPanel.Dock="Top">
-<StackPanel Orientation="Horizontal"><Image Name="BrandIcon" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Margin="11,0" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Foreground="White" Text="MacPort"/></StackPanel>
-<TextBlock Foreground="#92AFC1" Margin="1,38,0,13" Text="Mac 磁盘分区" FontSize="13"/>
+<StackPanel Orientation="Horizontal"><Image Name="BrandIcon" FlowDirection="LeftToRight" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Margin="11,0" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Foreground="White" Text="MacPort"/></StackPanel>
+<TextBlock Foreground="#92AFC1" Margin="1,38,0,13" Text="{DynamicResource LPartitions}" FontSize="13"/>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
-<Button Name="Scan" Background="#24475D" Foreground="White" Content="重新检测设备" Margin="0,0,0,10"/>
-<Button Name="Image" Background="#5BDFC2" Foreground="#0F3741" FontWeight="SemiBold" Content="打开分区镜像"/>
-<Button Name="About" ToolTip="关于 MacPort" AutomationProperties.Name="关于 MacPort" Content="0.5.2   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,16,0,2" Background="Transparent" Foreground="#91AEBF"/>
+<Button Name="Scan" Padding="6,10" Background="#24475D" Foreground="White" Content="{DynamicResource LScan}" Margin="0,0,0,10"/>
+<Button Name="Image" Padding="6,10" Background="#5BDFC2" Foreground="#0F3741" FontWeight="SemiBold" Content="{DynamicResource LImage}"/>
+<Grid Margin="0,10,0,0">
+<Button Name="About" ToolTip="{DynamicResource LAbout}" AutomationProperties.Name="{DynamicResource LAbout}" Content="0.6.0   /   Windows x64" FontSize="12" HorizontalAlignment="Left" Padding="0,6,0,6" Background="Transparent" Foreground="#91AEBF"/>
+<Button Name="Settings" HorizontalAlignment="Right" Background="#20465A" Width="32" Height="32" Padding="6" ToolTip="{DynamicResource LSettings}" AutomationProperties.Name="{DynamicResource LSettings}">
+ <Viewbox><Path Stroke="#CCEBEF" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M10,2 L14,2 14.7,4.5 17,5.5 19.4,4.4 22,8 20,10 20,14 22,16 19.4,19.6 17,18.5 14.7,19.5 14,22 10,22 9.3,19.5 7,18.5 4.6,19.6 2,16 4,14 4,10 2,8 4.6,4.4 7,5.5 9.3,4.5 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12"/></Viewbox>
+</Button></Grid>
 </StackPanel>
 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Devices"/></ScrollViewer>
 </DockPanel></Border>
 <Grid Grid.Column="1" Margin="31,28">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<DockPanel><Border DockPanel.Dock="Right" Background="#DBF4ED" CornerRadius="14" VerticalAlignment="Center" Padding="13,6"><TextBlock Foreground="#0A7365" FontSize="12" Text="●   只读模式"/></Border><TextBlock Name="Title" Text="文件浏览" FontSize="25" FontWeight="Bold" TextTrimming="CharacterEllipsis"/></DockPanel>
-<TextBlock Name="Details" Grid.Row="1" Margin="0,8,0,22" Foreground="#61788B" Text="挂载 APFS 磁盘到 Windows 资源管理器" TextTrimming="CharacterEllipsis"/>
-<Border Grid.Row="2" Background="White" BorderThickness="1" BorderBrush="#E1E7EC" CornerRadius="14">
+<DockPanel><Border DockPanel.Dock="Right" Background="{DynamicResource Tint}" CornerRadius="14" VerticalAlignment="Center" Padding="13,6"><TextBlock Foreground="{DynamicResource Accent}" FontSize="12" Text="{DynamicResource LReadOnly}"/></Border><TextBlock Name="Title" Text="{DynamicResource LBrowser}" FontSize="25" FontWeight="Bold" TextTrimming="CharacterEllipsis"/></DockPanel>
+<TextBlock Name="Details" Grid.Row="1" Margin="0,8,0,22" Foreground="{DynamicResource Muted}" Text="{DynamicResource LIntro}" TextTrimming="CharacterEllipsis"/>
+<Border Grid.Row="2" Background="{DynamicResource Card}" BorderThickness="1" BorderBrush="{DynamicResource Border}" CornerRadius="14">
 <Grid>
-<StackPanel Name="MountPanel" Margin="28,20" Visibility="Collapsed" VerticalAlignment="Center">
-<DockPanel><TextBlock Name="State" FontWeight="Bold" FontSize="20"/><TextBlock Name="Encryption" Foreground="#0B7969" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
-<ProgressBar Name="Space" Height="9" Margin="0,17,0,8" Foreground="#0B907D" Background="#EAF1F5" BorderThickness="0"/>
-<TextBlock Name="Capacity" Foreground="#526B80"/>
-<Border Background="#F3F7FA" CornerRadius="8" Margin="0,16" Padding="15,12"><TextBlock Foreground="#36556B" TextWrapping="Wrap" LineHeight="22" Text="只读挂载后，可在「此电脑」中浏览和复制普通文件。请先卸载其他软件中的同一卷。部分压缩文件和特殊文件暂不支持。"/></Border>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center" Focusable="False" Visibility="{Binding Visibility,ElementName=MountPanel}"><StackPanel Name="MountPanel" Margin="28,20" Visibility="Collapsed" VerticalAlignment="Center">
+<DockPanel><TextBlock Name="State" TextWrapping="Wrap" FontWeight="Bold" FontSize="20"/><TextBlock Name="Encryption" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DockPanel>
+<ProgressBar Name="Space" Height="9" Margin="0,17,0,8" Foreground="#0B907D" Background="{DynamicResource Soft}" BorderThickness="0"/>
+<TextBlock Name="Capacity" Foreground="{DynamicResource Muted}"/>
+<Border Background="{DynamicResource Soft}" CornerRadius="8" Margin="0,16" Padding="15,12"><TextBlock Foreground="{DynamicResource Text}" TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource LHelp}"/></Border>
 <StackPanel Name="Controls">
 <StackPanel Name="UnlockPanel">
-<TextBlock Name="PasswordTitle" Text="APFS 卷密码" Margin="0,0,0,6"/>
+<TextBlock Name="PasswordTitle" Text="{DynamicResource LPassword}" Margin="0,0,0,6"/>
 <Grid>
-<PasswordBox Name="Secret" FontSize="16" Padding="10,7" MaxLength="256" PasswordChar="●" AutomationProperties.Name="APFS 卷密码">
+<PasswordBox Name="Secret" FlowDirection="LeftToRight" FontSize="16" Padding="10,7" MaxLength="256" PasswordChar="●" AutomationProperties.Name="{DynamicResource LPassword}">
  <PasswordBox.Template>
   <ControlTemplate TargetType="PasswordBox">
-   <Border Name="Field" CornerRadius="4" Background="White" BorderBrush="#BAD0DC" BorderThickness="1" Padding="{TemplateBinding Padding}">
+   <Border Name="Field" CornerRadius="4" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
     <ScrollViewer Name="PART_ContentHost"/>
    </Border>
    <ControlTemplate.Triggers>
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#087A71"/></Trigger>
     <Trigger Property="Tag" Value="Error">
      <Setter TargetName="Field" Property="BorderBrush" Value="#D12D37"/>
-     <Setter TargetName="Field" Property="Background" Value="#FFF2F2"/>
+     <Setter TargetName="Field" Property="Background" Value="{DynamicResource ErrorBg}"/>
      <Setter TargetName="Field" Property="BorderThickness" Value="2"/>
      <Setter TargetName="Field" Property="Padding" Value="9,6"/>
     </Trigger>
@@ -157,21 +161,21 @@
   </ControlTemplate>
  </PasswordBox.Template>
 </PasswordBox>
-<TextBlock Name="SavedPasswordMask" Text="●●●●●●●●" Foreground="Black" FontSize="16" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+<TextBlock Name="SavedPasswordMask" FlowDirection="LeftToRight" Text="●●●●●●●●" Foreground="{DynamicResource Ink}" FontSize="16" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
 </Grid>
 </StackPanel>
 </StackPanel>
-<DockPanel Name="Preferences" LastChildFill="False" Margin="0,12,0,0" Visibility="Collapsed">
- <CheckBox Name="Remember" Content="记住密码" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" Margin="0,0,18,0" ToolTip="成功挂载后，用当前 Windows 账户加密保存密码"/>
- <CheckBox Name="Automatic" Content="自动挂载" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" ToolTip="MacPort 启动或重新接入硬盘时挂载。加密卷需记住密码，Windows 可能请求授权。"/>
- <Button Name="Forget" DockPanel.Dock="Right" Content="清除保存密码" ToolTip="仅清除此电脑上保存的密码并关闭自动挂载，不会修改硬盘密码。" Padding="8,4,0,4" Margin="18,0,0,0" FontSize="13" Foreground="#087A71" Visibility="Collapsed"/>
-</DockPanel><StackPanel Name="MountActions" Orientation="Horizontal" Margin="0,16,0,0">
-<ComboBox Name="Letter" Width="112" Style="{StaticResource DrivePicker}" AutomationProperties.Name="挂载盘符"/>
-<Button Name="Mount" Margin="12,0" Padding="24,11" Background="#087A71" Foreground="White" Content="挂载"/>
+<Viewbox StretchDirection="DownOnly" HorizontalAlignment="Stretch"><DockPanel Name="Preferences" Width="660" LastChildFill="False" Margin="0,12,0,0" Visibility="Collapsed">
+ <CheckBox Name="Remember" Content="{DynamicResource LRemember}" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" Margin="0,0,18,0" ToolTip="{DynamicResource LSaveHelp}"/>
+ <CheckBox Name="Automatic" Content="{DynamicResource LAuto}" VerticalContentAlignment="Center" VerticalAlignment="Center" Cursor="Hand" Padding="5,0" ToolTip="{DynamicResource LAutoHelp}"/>
+ <Button Background="Transparent" Name="Forget" DockPanel.Dock="Right" Content="{DynamicResource LForget}" ToolTip="{DynamicResource LForgetHelp}" Padding="8,4,0,4" Margin="18,0,0,0" FontSize="13" Foreground="{DynamicResource Accent}" Visibility="Collapsed"/>
+</DockPanel></Viewbox><StackPanel Name="MountActions" Orientation="Horizontal" Margin="0,16,0,0">
+<ComboBox Name="Letter" FlowDirection="LeftToRight" Width="112" Style="{StaticResource DrivePicker}" AutomationProperties.Name="{DynamicResource LLetter}"/>
+<Button Name="Mount" Margin="12,0" Padding="24,11" Background="#087A71" Foreground="White" Content="{DynamicResource LMount}"/>
 </StackPanel>
-<StackPanel Name="Mounted" Margin="0,20,0,0" Visibility="Collapsed" Orientation="Horizontal"><Button Name="Browse" Background="#087A71" Foreground="White" Content="在资源管理器中打开"/><Button Margin="12,0,0,0" Name="Eject" Background="#EAF1F5" Content="卸载盘符"/></StackPanel>
+<StackPanel Name="Mounted" Margin="0,20,0,0" Visibility="Collapsed" Orientation="Horizontal"><Button Name="Browse" Background="#087A71" Foreground="White" Content="{DynamicResource LBrowse}"/><Button Margin="12,0,0,0" Name="Eject" Background="{DynamicResource Soft}" Content="{DynamicResource LEject}"/></StackPanel>
 </StackPanel>
-<StackPanel Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
+</ScrollViewer><StackPanel Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
 <Viewbox Width="172" Height="126"><Canvas Width="180" Height="130">
 <Ellipse Width="164" Height="29" Canvas.Left="8" Canvas.Top="96" Fill="#E9F1F5"/>
 <Path Fill="#174962" Data="M23 81 L157 81 V99 Q157 111 144 111 H36 Q23 111 23 99 Z"/>
@@ -180,21 +184,21 @@
 <Ellipse Canvas.Left="135" Canvas.Top="98" Width="6" Height="6" Fill="#5DF8C8"/>
 <Path Data="M73 57 H106 M97 49 L106 57 L97 65" StrokeThickness="4" Stroke="#396F87" StrokeLineJoin="Round"/>
 </Canvas></Viewbox>
-<TextBlock Name="Prompt" Text="连接 Mac 移动硬盘" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,10"/>
-<TextBlock TextAlignment="Center" Foreground="#63798A" LineHeight="25" Text="接入移动硬盘后，点击左侧「重新检测设备」。&#10;也可以打开 APFS 或 HFS+ 原始分区镜像。"/>
+<TextBlock Name="Prompt" TextWrapping="Wrap" Text="{DynamicResource LConnect}" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,10"/>
+<TextBlock TextAlignment="Center" Foreground="{DynamicResource Muted}" LineHeight="25" Margin="24,0" TextWrapping="Wrap" Text="{DynamicResource LHint}"/>
 </StackPanel>
 <DockPanel Name="Browser" Visibility="Collapsed" Margin="15">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,13">
-<Button Name="Up" Content="↑  上一级" Background="#EFF4F7"/>
-<Button Name="Export" Content="复制到 Windows" DockPanel.Dock="Right" Foreground="White" Background="#087A71"/>
-<TextBlock Name="Location" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="14,0"/>
+<Button Name="Up" Content="{DynamicResource LUp}" Background="{DynamicResource Soft}"/>
+<Button Name="Export" Content="{DynamicResource LExport}" DockPanel.Dock="Right" Foreground="White" Background="#087A71"/>
+<TextBlock Name="Location" FlowDirection="LeftToRight" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="14,0"/>
 </DockPanel>
-<ListView Name="Files" SelectionMode="Single" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+<ListView Name="Files" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" SelectionMode="Single" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
 <ListView.View><GridView AllowsColumnReorder="False">
-<GridViewColumn Header="名称" Width="340"><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Path Data="{Binding Icon}" Stroke="#138B80" StrokeThickness="1.4" StrokeLineJoin="Round" Width="18" Height="18" VerticalAlignment="Center" Margin="0,1,12,0"/><TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="280"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-<GridViewColumn Header="类型" Width="128" DisplayMemberBinding="{Binding Kind}"/><GridViewColumn Header="大小" Width="112" DisplayMemberBinding="{Binding Size}"/>
+<GridViewColumn Header="{DynamicResource LName}" Width="340"><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Path Data="{Binding Icon}" Stroke="#138B80" StrokeThickness="1.4" StrokeLineJoin="Round" Width="18" Height="18" VerticalAlignment="Center" Margin="0,1,12,0"/><TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="280"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+<GridViewColumn Header="{DynamicResource LType}" Width="128" DisplayMemberBinding="{Binding Kind}"/><GridViewColumn Header="{DynamicResource LSize}" Width="112"><GridViewColumn.CellTemplate><DataTemplate><TextBlock FlowDirection="LeftToRight" Text="{Binding Size}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
 </GridView></ListView.View></ListView>
 </DockPanel>
 </Grid></Border>
-<StackPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock Name="Status" Foreground="#335A70" TextWrapping="Wrap"/><TextBlock Margin="0,7,0,0" FontSize="12" Foreground="#8A5C29" Text="若 Windows 提示初始化、格式化或修复磁盘，请取消。"/></StackPanel>
-</Grid></Grid></Window>
+<StackPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock Name="Status" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/><TextBlock Margin="0,7,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Warning}" Text="{DynamicResource LWarning}"/></StackPanel>
+</Grid></Grid></Grid></Window>

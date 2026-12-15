@@ -19,7 +19,7 @@ partial class App {
  IntPtr UpgradeRequest(IntPtr hwnd,int msg,IntPtr w,IntPtr l,ref bool handled){
   if(upgradeMessage==0||msg!=upgradeMessage)return IntPtr.Zero;
   handled=true;
-  if(busy||quitting||!win.IsEnabled)return new IntPtr(2);
+  if(busy||quitting||dialog!=null||!win.IsEnabled)return new IntPtr(2);
   if(mounts.Any(m=>!m.Drive.PrepareUpgrade())){
    foreach(var m in mounts)m.Drive.CancelUpgrade();
    return new IntPtr(2);
@@ -31,13 +31,13 @@ partial class App {
     var mounted=mounts.Select(m=>m.Point).ToArray();
     await EjectAll();
     await Release();
-    if(mounted.Any(p=>System.IO.Directory.Exists(p+"\\")))throw new System.IO.IOException("盘符仍在使用。");
+    if(mounted.Any(p=>System.IO.Directory.Exists(p+"\\")))throw new System.IO.IOException(Lang.T("InUse"));
     quitting=true;
     win.Close();
    }catch(Exception ex){
     foreach(var m in mounts)m.Drive.CancelUpgrade();
     busy=quitting=false;monitor.Start();RefreshTray();
-    Label("Status").Text="无法退出 · "+ex.Message;
+    Label("Status").Text=Lang.T("Failed")+" · "+ex.Message;
    }
   }));
   return new IntPtr(1);
@@ -45,6 +45,7 @@ partial class App {
 
  void Restore(){
   if(quitting)return;
+  if(dialog!=null){dialog.Activate();return;}
   if(win.WindowState==WindowState.Minimized)win.WindowState=previous;
   if(!win.IsVisible)win.Show();
   win.Activate();
@@ -55,65 +56,71 @@ partial class App {
   win.Hide();
   if(!hinted){
    hinted=true;
-   tray.ShowBalloonTip(3500,"MacPort 正在后台运行","左键单击托盘图标恢复窗口，右键可卸载盘符或退出。",Forms.ToolTipIcon.Info);
+   tray.ShowBalloonTip(3500,Lang.T("Background"),T("TrayHint"),Forms.ToolTipIcon.Info);
   }
  }
  void Browse(Session m){
-  if(busy||!mounts.Contains(m))return;
+  if(busy||dialog!=null||!mounts.Contains(m))return;
   try{System.Diagnostics.Process.Start("explorer.exe",m.Point+"\\");}
-  catch(Exception ex){Restore();Label("Status").Text="打开盘符失败 · "+ex.Message;}
+  catch(Exception ex){Restore();Label("Status").Text=Lang.T("Failed")+" · "+ex.Message;}
  }
  async Task ConfirmEject(Session m){
-  if(busy||quitting||(m!=null&&!mounts.Contains(m)))return;
+  if(busy||quitting||dialog!=null||(m!=null&&!mounts.Contains(m)))return;
   Restore();
-  var name=m==null?"全部 MacPort 盘符":m.Point;
-  if(MessageBox.Show(win,"请先关闭正在读取的文件。确定卸载 "+name+" 吗？","卸载盘符",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
-   await Run("正在卸载…",()=>m==null?EjectAll():Eject(m));
+  var name=m==null?String.Join(", ",mounts.Select(x=>Lang.Ltr(x.Point))):Lang.Ltr(m.Point);
+  if(MessageBox.Show(win,T("Confirm",name),Lang.T("Eject"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No,Lang.RTL?MessageBoxOptions.RightAlign|MessageBoxOptions.RtlReading:MessageBoxOptions.None)==MessageBoxResult.Yes)
+   await Run(Lang.T("Busy"),()=>m==null?EjectAll():Eject(m));
  }
  void RefreshTray(){
   if(tray==null)return;
   var list=mounts.OrderBy(m=>m.Point).ToArray();
-  tray.Text=busy?"MacPort · 正在处理":list.Length==0?"MacPort · 未挂载":
-   list.Length==1?"MacPort · "+list[0].Point+" 已挂载（只读）":"MacPort · 已挂载 "+list.Length+" 个盘符（只读）";
+  tray.Text="MacPort · "+(busy?T("Busy"):list.Length==0?T("Idle"):T("Mounted")+": "+(list.Length==1?Lang.Ltr(list[0].Point):list.Length.ToString()));
   if(displayed==null||!displayed.SequenceEqual(list)){
    displayed=list;
+   menu.RightToLeft=Lang.RTL?Forms.RightToLeft.Yes:Forms.RightToLeft.No;
+   menu.BackColor=dark?System.Drawing.Color.FromArgb(24,39,51):System.Drawing.Color.White;
+   menu.ForeColor=dark?System.Drawing.Color.White:System.Drawing.Color.Black;
+   menu.RenderMode=Forms.ToolStripRenderMode.System;
    while(menu.Items.Count>0)menu.Items[0].Dispose();
-   menu.Items.Add("显示主窗口",null,delegate{Restore();});
+   menu.Items.Add(Lang.T("Show"),null,delegate{Restore();});
    menu.Items.Add(new Forms.ToolStripSeparator());
    if(list.Length<2){
     var m=list.FirstOrDefault();
-    menu.Items.Add(m==null?"打开盘符":"打开 "+m.Point+" 盘",null,delegate{Browse(m);});
-    ejectItem=menu.Items.Add(m==null?"卸载盘符":"卸载 "+m.Point+" 盘",null,async delegate{await ConfirmEject(m);});
+    menu.Items.Add(m==null?Lang.T("Browse"):T("OpenDrive",Lang.Ltr(m.Point)),null,delegate{Browse(m);});
+    ejectItem=menu.Items.Add(m==null?Lang.T("Eject"):T("EjectDrive",Lang.Ltr(m.Point)),null,async delegate{await ConfirmEject(m);});
    }else{
     foreach(var item in list){
      var m=item;
      var name=m.Source.Name.Replace("\r"," ").Replace("\n"," ");
      if(name.Length>30)name=name.Substring(0,29)+"…";
-     var group=new Forms.ToolStripMenuItem(m.Point+"   "+name.Replace("&","&&"));
-     group.DropDownItems.Add("在资源管理器中打开",null,delegate{Browse(m);});
-     group.DropDownItems.Add("查看磁盘详情",null,async delegate{
-      if(busy||!mounts.Contains(m))return;
-      Restore();await Run("正在打开磁盘详情…",()=>Open(m.Part));
+     var group=new Forms.ToolStripMenuItem(Lang.Ltr(m.Point)+"   "+name.Replace("&","&&"));
+     group.DropDown.BackColor=menu.BackColor;group.DropDown.ForeColor=menu.ForeColor;
+     group.DropDownItems.Add(Lang.T("Browse"),null,delegate{Browse(m);});
+     group.DropDownItems.Add(Lang.T("Details"),null,async delegate{
+      if(busy||dialog!=null||!mounts.Contains(m))return;
+      Restore();await Run(Lang.T("Busy"),()=>Open(m.Part));
      });
-     group.DropDownItems.Add("卸载 "+m.Point+" 盘",null,async delegate{await ConfirmEject(m);});
+     group.DropDownItems.Add(T("EjectDrive",Lang.Ltr(m.Point)),null,async delegate{await ConfirmEject(m);});
      menu.Items.Add(group);
     }
     menu.Items.Add(new Forms.ToolStripSeparator());
-    ejectItem=menu.Items.Add("卸载全部磁盘",null,async delegate{await ConfirmEject(null);});
+    ejectItem=menu.Items.Add(Lang.T("All"),null,async delegate{await ConfirmEject(null);});
    }
    menu.Items.Add(new Forms.ToolStripSeparator());
-   exitItem=menu.Items.Add("退出 MacPort",null,delegate{ExitApp();});
+   menu.Items.Add(T("Settings"),null,delegate{Settings();});
+   menu.Items.Add(T("About"),null,delegate{if(!busy)Btn("About").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));});
+   exitItem=menu.Items.Add(Lang.T("Exit"),null,delegate{ExitApp();});
   }
-  for(int i=2;i<menu.Items.Count-2;i++)menu.Items[i].Enabled=list.Length>0&&!busy;
-  exitItem.Enabled=!busy;
+  for(int i=2;i<menu.Items.Count-4;i++)menu.Items[i].Enabled=list.Length>0&&!busy;
+  menu.Items[menu.Items.Count-3].Enabled=menu.Items[menu.Items.Count-2].Enabled=exitItem.Enabled=!busy;
  }
  async void ExitApp(){
-  if(busy||quitting)return;
+  if(busy||quitting||dialog!=null)return;
   if(mounts.Count>0){
    Restore();
-   var points=String.Join("、",mounts.Select(m=>m.Point).OrderBy(p=>p));
-   if(MessageBox.Show(win,"退出会卸载 "+points+"。请先关闭正在读取的文件，再确认退出。","退出 MacPort",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-   await Run("正在卸载…",EjectAll);
+   var points=String.Join(", ",mounts.Select(m=>Lang.Ltr(m.Point)).OrderBy(p=>p));
+   if(MessageBox.Show(win,T("Confirm",points),Lang.T("Exit"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No,Lang.RTL?MessageBoxOptions.RightAlign|MessageBoxOptions.RtlReading:MessageBoxOptions.None)!=MessageBoxResult.Yes)return;
+   await Run(Lang.T("Busy"),EjectAll);
    if(busy||mounts.Count>0)return;
   }
   quitting=true;
@@ -148,12 +155,14 @@ partial class App {
   var elevated=new System.Security.Principal.WindowsPrincipal(user).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
   bool first;
   using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MacPort.UI."+user.User.Value+"."+elevated,out first)){
-   if(!first){wake.Set();return;}
+   if(!first){if(!args.Contains("--tray"))wake.Set();return;}
    var desktop=new Application();
    var app=new App();app.Init();app.InitTray();
+   bool silent=args.Contains("--tray");
+   if(silent){app.win.ShowActivated=false;app.win.ShowInTaskbar=false;app.win.Opacity=0;}
    desktop.SessionEnding+=delegate{app.quitting=true;};
    bool started=false;
-   app.win.Loaded+=async delegate{if(started)return;started=true;await app.Run("正在检测设备…",async ()=>{await app.Scan();
+   app.win.Loaded+=async delegate{if(started)return;started=true;if(silent){app.win.Hide();app.win.Opacity=1;app.win.ShowInTaskbar=true;}await app.Run(Lang.T("Busy"),async ()=>{await app.Scan();
     if(args.Contains("--inspect")){var parts=await Task.Run(()=>Partition.Scan());if(parts.Count==1&&parts[0].Name.StartsWith("APFS"))await app.Open(parts[0]);}
    });
    app.monitor.Start();
@@ -168,7 +177,3 @@ partial class App {
   }
  }
 }
-
-
-
-

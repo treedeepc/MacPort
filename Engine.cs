@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -39,7 +39,7 @@ public sealed class Source : Input,IDisposable {
  long pos;
  readonly byte[] buffer=new byte[1024*1024];
  public Source(string path,long offset,long size) {
-   if(offset<0 || size<4096 || offset%4096!=0 || size>long.MaxValue-offset) throw new IOException("分区大小或对齐方式不受支持");
+   if(offset<0 || size<4096 || offset%4096!=0 || size>long.MaxValue-offset) throw new IOException(Lang.T("Alignment"));
    handle=CreateFile(path,0x80000000,3,IntPtr.Zero,3,0,IntPtr.Zero);
    if(handle.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
    start=offset;length=size;
@@ -83,7 +83,7 @@ public sealed class Source : Input,IDisposable {
   var page=new byte[4096];
   for(int i=0;i<count;i++){
    int got;
-   if(!SetFilePointerEx(handle,start+(block+i)*4096,IntPtr.Zero,0)||!ReadFile(handle,page,4096,out got,IntPtr.Zero)||got!=4096)throw new IOException("检查点读取失败");
+   if(!SetFilePointerEx(handle,start+(block+i)*4096,IntPtr.Zero,0)||!ReadFile(handle,page,4096,out got,IntPtr.Zero)||got!=4096)throw new IOException(Lang.T("ReadError"));
    ulong next=BitConverter.ToUInt64(page,16);
    if(next<=xid || BitConverter.ToUInt32(page,32)!=0x4253584E || !Valid(page))continue;
    if(!page.Skip(72).Take(16).SequenceEqual(first.Skip(72).Take(16)) || BitConverter.ToUInt64(page,40)!=BitConverter.ToUInt64(first,40) || BitConverter.ToUInt32(page,36)!=4096)continue;
@@ -93,11 +93,11 @@ public sealed class Source : Input,IDisposable {
  public string Detect(){
    IntPtr b=Marshal.AllocHGlobal(4096);
    try {
-    if(Read(b,4096,IntPtr.Zero)!=0)throw new IOException("读取失败，请检查连接和访问权限");
+    if(Read(b,4096,IntPtr.Zero)!=0)throw new IOException(Lang.T("ReadError"));
     pos=0;
     if(BitConverter.ToUInt32(buffer,32)==0x4253584E){Checkpoints();return "APFS";}
     if(buffer[1024]==72 && (buffer[1025]==43 || buffer[1025]==88))return "HFS";
-    throw new IOException("未识别到 APFS 或 HFS+ 卷头。请选择原始分区镜像。");
+    throw new IOException(Lang.T("FormatError"));
    }finally{Marshal.FreeHGlobal(b);}
  }
  public void Dispose(){handle.Dispose();}
@@ -124,7 +124,7 @@ public class Entry {
  public uint Index; public string Full; public bool Dir; public long Bytes;
  public string Name {get{return Full.Substring(Full.LastIndexOf('\\')+1);}}
  public string Icon {get{return Dir?"M1,4 L7,4 9,6 17,6 17,15 1,15 Z":"M4,1 L10,1 15,6 15,17 4,17 Z M10,1 V6 H15";}}
- public string Kind {get{return Dir?"文件夹":Path.GetExtension(Name).TrimStart('.').ToUpperInvariant()+" 文件";}}
+ public string Kind {get{return Dir?Lang.T("Folder"):Path.GetExtension(Name).TrimStart('.').ToUpperInvariant()+" "+Lang.T("File");}}
  public string Size {get{return Dir?"—":Format(Bytes);}}
  public static string Format(long n){double x=n;int i=0;while(x>=1024 && i<4){i++;x/=1024;}return x.ToString("0.##")+" "+new[]{"B","KB","MB","GB","TB"}[i];}
 }
@@ -158,11 +158,11 @@ class Volume:IDisposable {
    Marshal.ThrowExceptionForHR(CreateObject(ref cls,ref iid,out a));break;
   }
   ulong zero=0;
-  if(a==null)throw new IOException("找不到文件系统解析器");
+  if(a==null)throw new IOException(Lang.T("Missing"));
   int result=a.Open(input,ref zero,IntPtr.Zero);
-  if(result!=0)throw new IOException("无法解析此卷，可能已加密、损坏或格式不受支持。",input.Error!=0?10000+input.Error:result==1?20000+Math.Min(9999,input.Reads):result);
+  if(result!=0)throw new IOException(Lang.T("FormatError"),input.Error!=0?10000+input.Error:result==1?20000+Math.Min(9999,input.Reads):result);
   a.Count(out n);
-  if(n>1500000)throw new IOException("此版本最多索引 150 万项");
+  if(n>1500000)throw new IOException(Lang.T("Limit"));
   for(uint j=0;j<n;j++){
    string name=(string)Value(v=>a.Property(j,3,v));
    if(String.IsNullOrEmpty(name))continue;
@@ -170,20 +170,16 @@ class Volume:IDisposable {
   }
  }
  public void Copy(Entry e,string target){
-  if(e.Dir)throw new IOException("请选择单个文件");
+  if(e.Dir)throw new IOException(Lang.T("ChooseFile"));
   bool complete=false;
   using(var f=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
    try{
     var sink=new Sink{File=f,Expected=e.Bytes,Index=e.Index};
     uint i=e.Index;
-    if(a.Extract(ref i,1,0,sink)!=0||sink.Status!=0||f.Length!=e.Bytes)throw new IOException("文件提取失败，请检查空间、连接和文件编码");
+    if(a.Extract(ref i,1,0,sink)!=0||sink.Status!=0||f.Length!=e.Bytes)throw new IOException(Lang.T("Extract"));
     f.Flush(true);complete=true;
    }finally{if(!complete){f.Dispose();File.Delete(target);}}
   }
  }
  public void Dispose(){if(a!=null){try{a.Close();}finally{Marshal.FinalReleaseComObject(a);a=null;}}if(input!=null)input.Dispose();}
 }
-
-
-
-

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Management;
@@ -30,7 +30,7 @@ static class LegacyLayout {
    long start=BitConverter.ToInt64(data,pos+8),length=BitConverter.ToInt64(data,pos+16);
    uint index=BitConverter.ToUInt32(data,pos+24);
    if(fs==null||start<0||length<4096||start>long.MaxValue-length||index==0)continue;
-   result.Add(new Partition{Path=@"\\.\PhysicalDrive"+number,Name=fs+"   ·   磁盘 "+number+" / 分区 "+index,Id=disk.ToString("B")+"|"+Id(data,pos+48).ToString("B"),Start=start,Length=length});
+   result.Add(new Partition{Path=@"\\.\PhysicalDrive"+number,FormatName=fs,DiskNumber=number,PartitionNumber=index,Id=disk.ToString("B")+"|"+Id(data,pos+48).ToString("B"),Start=start,Length=length});
   }
   return result;
  }
@@ -39,7 +39,7 @@ static class LegacyLayout {
   string drive=Path.GetPathRoot(Environment.SystemDirectory).Substring(0,2);
   using(var system=new ManagementObjectSearcher("ASSOCIATORS OF {Win32_LogicalDisk.DeviceID='"+drive+"'} WHERE AssocClass=Win32_LogicalDiskToPartition"))
   foreach(ManagementObject part in system.Get())excluded.Add((uint)part["DiskIndex"]);
-  if(excluded.Count==0)throw new IOException("无法确认 Windows 系统盘，已暂停扫描。");
+  if(excluded.Count==0)throw new IOException(Lang.T("SystemDisk"));
   using(var boot=new ManagementObjectSearcher("SELECT DiskIndex FROM Win32_DiskPartition WHERE BootPartition=True OR Bootable=True"))
   foreach(ManagementObject part in boot.Get())excluded.Add((uint)part["DiskIndex"]);
   var result=new List<Partition>();bool denied=false;
@@ -55,7 +55,7 @@ static class LegacyLayout {
     else denied|=Marshal.GetLastWin32Error()==5;
    }
   }
-  if(denied&&result.Count==0)throw new UnauthorizedAccessException("读取分区表被拒绝，请检查磁盘访问权限。");
+  if(denied&&result.Count==0)throw new UnauthorizedAccessException(Lang.T("Access"));
   return result;
  }
 }

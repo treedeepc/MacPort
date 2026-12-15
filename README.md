@@ -1,6 +1,12 @@
-﻿# MacPort 0.5.2 · macOS File Systems for Windows
+﻿# MacPort 0.6.0 · macOS File Systems for Windows
 
 TreeDeep 出品。此版本为本机开发的 x86 / x64 测试版。APFS 可尝试解锁并以只读盘符挂载，HFS+ 仅支持应用内浏览、单文件导出。未签名，限可信设备使用。不能替代备份。
+
+## 界面与启动
+
+点击侧栏底部的齿轮或右键托盘图标选择「设置」。语言默认跟随 Windows 显示语言，未匹配时使用英语。外观可跟随系统或指定浅色、深色。开机自启默认关闭，开启后登录当前 Windows 账户时在托盘启动。托盘「关于 MacPort」或侧栏版本号可查看版本信息。
+
+支持简体中文、繁體中文、English、Español、Français、Deutsch、Português、Русский、日本語、한국어、العربية 和 हिन्दी。阿拉伯语界面从右向左排列，路径、盘符和容量单位保留从左向右的顺序。安装向导、许可协议与隐私政策目前为简体中文。界面文案来自 Languages.txt，构建时嵌入程序。
 
 ## 在本机使用
 

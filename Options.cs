@@ -42,7 +42,7 @@ sealed class VolumeOptions {
   }
  }
  public VolumeOptions(string id,Guid volume){
-  if(volume==Guid.Empty||String.IsNullOrEmpty(id))throw new InvalidDataException("缺少卷标识");
+  if(volume==Guid.Empty||String.IsNullOrEmpty(id))throw new InvalidDataException(Lang.T("Changed"));
   key=Key(id);uuid=volume;
   var r=Record(id);
   if(r.Length!=4||r[0]!=uuid.ToString("N"))return;
@@ -88,7 +88,7 @@ partial class App {
   Automatic.IsChecked=physical&&options.Auto&&(!bridge.Locked||saved);
   Remember.IsEnabled=drive==null||saved;
   Automatic.IsEnabled=drive==null||!bridge.Locked||saved;
-  Label("PasswordTitle").Text=saved?"已记住密码 · 直接解锁或输入新密码更新":"APFS 卷密码";
+  Label("PasswordTitle").Text=saved?Lang.T("Saved"):Lang.T("Password");
   RefreshPasswordMask();
   Btn("Forget").Visibility=saved?Visibility.Visible:Visibility.Collapsed;
   if(physical&&Letters.Items.Contains(options.Letter))Letters.SelectedItem=options.Letter;
@@ -98,14 +98,14 @@ partial class App {
   try{
    if(sender==Btn("Forget")||sender==Remember&&Remember.IsChecked!=true){
     if(options.Saved)options.Save(false,"",null);
-    ClearError();Secret.Clear();RefreshOptions();Label("Status").Text="已清除本机保存的密码并关闭自动挂载。硬盘密码未变。";return;
+    ClearError();Secret.Clear();RefreshOptions();Label("Status").Text=T("Off")+" · "+T("ForgetHelp");return;
    }
    if(bridge.Locked&&Automatic.IsChecked==true)Remember.IsChecked=true;
    if(drive!=null||options.Saved||options.Auto&&Automatic.IsChecked!=true){
     options.Save(Automatic.IsChecked==true,drive==null?(Letters.SelectedItem as string??""):point,options.Cipher);
-    Label("Status").Text=options.Auto?"已启用自动挂载。Windows 仍可能请求设备访问权限。":"已关闭自动挂载。";
-   }else Label("Status").Text="成功挂载后应用设置。密码由当前 Windows 账户加密保护。";
-  }catch(Exception){RefreshOptions();Label("Status").Text="保存设置失败，请检查当前用户权限。";}
+    Label("Status").Text=options.Auto?Lang.T("AutoHelp"):Lang.T("Off");
+   }else Label("Status").Text=Lang.T("SaveHelp");
+  }catch(Exception){RefreshOptions();Label("Status").Text=Lang.T("SaveError");}
  }
  static byte[] PasswordBytes(PasswordBox box){
   using(var secure=box.SecurePassword){
@@ -127,7 +127,7 @@ partial class App {
   var first=selected;
   await AddTestImage();
   var second=selected;
-  if(menu.Items.Count!=8||ejectItem.Text!="卸载全部磁盘")throw new Exception("multiple tray actions");
+  if(menu.Items.Count!=10||ejectItem.Text!=Lang.T("All"))throw new Exception("multiple tray actions");
   var groups=menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>().Where(x=>x.HasDropDownItems).ToList();
   if(groups.Count!=2||groups.Any(g=>g.DropDownItems.Count!=3)||!groups[0].Text.StartsWith(second.Point))throw new Exception("tray ordering");
   groups[1].DropDownItems[1].PerformClick();
@@ -139,7 +139,7 @@ partial class App {
   await Image("tests/sample.apfs");
   if(selected!=first)throw new Exception("duplicate mount");
   await Run("eject other",()=>Eject(second));
-  if(selected!=first||Directory.Exists(second.Point+"\\")||!Directory.Exists(first.Point+"\\")||ejectItem.Text!="卸载 "+first.Point+" 盘")throw new Exception("single eject");
+  if(selected!=first||Directory.Exists(second.Point+"\\")||!Directory.Exists(first.Point+"\\")||ejectItem.Text!=T("EjectDrive",first.Point))throw new Exception("single eject");
   await Run("unmount",()=>Eject(first));
   if(Directory.Exists(first.Point+"\\")||ejectItem.Enabled)throw new Exception("unmount failed");
   var parts=new List<Partition>();
@@ -161,14 +161,14 @@ partial class App {
  }
  async Task CheckPreferences(){
   string id="Fixture|"+Guid.NewGuid().ToString("B");
-  var p=new Partition{Id=id,Name="APFS   ·   测试分区",Path=Path.GetFullPath("tests/sample.apfs"),Length=67108864};
+  var p=new Partition{Id=id,FormatName="APFS",DiskNumber=1,PartitionNumber=1,Path=Path.GetFullPath("tests/sample.apfs"),Length=67108864};
   var parts=new List<Partition>{p};
   try{
    if(bridge.VolumeId==Guid.Empty)throw new Exception("No volume UUID");
    options=new VolumeOptions(id,bridge.VolumeId);
    bridge.Locked=true;RefreshOptions();
-   Label("Encryption").Text="已加密  ·  需要解锁";
-   Btn("Mount").Content="解锁并挂载";
+   Label("Encryption").Text=Lang.T("Locked");
+   Btn("Mount").Content=Lang.T("Unlock");
    Get<StackPanel>("UnlockPanel").Visibility=Visibility.Visible;
    if(Remember.IsChecked==true||Automatic.IsChecked==true)throw new Exception("Consent defaults");
    Automatic.IsChecked=true;ChangeOptions(Automatic,null);
@@ -178,7 +178,7 @@ partial class App {
    var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);bmp.Render(body);
    var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
    using(var f=File.Create("tests/preferences.png"))png.Save(f);
-   await Run("正在挂载",Mount);
+   await Run(Lang.T("Busy"),Mount);
    body.UpdateLayout();
    var field=(Border)Secret.Template.FindName("Field",Secret);
    if(Secret.Tag==null||field.BorderBrush.ToString()!="#FFD12D37"||Label("Status").Foreground!=ErrorColor)throw new Exception("Missing password warning");
@@ -220,7 +220,7 @@ partial class App {
    if(Candidate(parts)!=p)throw new Exception("Reconnect not detected");
    await TryAuto(parts);
    if(drive==null)throw new Exception("Reconnect failed");
-   bridge.Locked=true;Label("Encryption").Text="已解锁  ·  只读";
+   bridge.Locked=true;Label("Encryption").Text=T("Unlocked")+" · "+T("ReadOnly");
    options.Save(true,letter,options.Seal(bytes));RefreshOptions();
    body.UpdateLayout();
    var pref=Get<DockPanel>("Preferences");
@@ -233,6 +233,7 @@ partial class App {
    var mounted=new System.Windows.Media.Imaging.RenderTargetBitmap(1024,650,96,96,System.Windows.Media.PixelFormats.Pbgra32);mounted.Render(body);
    var shot=new System.Windows.Media.Imaging.PngBitmapEncoder();shot.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(mounted));
    using(var f=File.Create("tests/mounted.png"))shot.Save(f);
+   CheckLanguages();
    bridge.Locked=false;options.Save(true,letter,null);RefreshOptions();
    Automatic.IsChecked=false;ChangeOptions(Automatic,null);
    if(VolumeOptions.Any())throw new Exception("Disable auto");
@@ -244,17 +245,17 @@ partial class App {
  void InitOptions(){
   Remember.Click+=ChangeOptions;Automatic.Click+=ChangeOptions;Btn("Forget").Click+=ChangeOptions;
   monitor.Tick+=async delegate{
-   if(quitting||busy||polling)return;
+   if(quitting||busy||polling||dialog!=null)return;
    polling=true;
    try{
     if(!VolumeOptions.Any())return;
     var parts=await Task.Run(()=>Partition.Scan());
     if(busy||quitting)return;
     if(bridge!=null&&drive==null&&current.Id!=null&&!parts.Any(p=>p.Id==current.Id)){
-     await Run("设备已断开",Scan);return;
+     await Run(Lang.T("Changed"),Scan);return;
     }
     await TryAuto(parts);
-   }catch(Exception){monitor.Stop();Label("Status").Text="自动检测暂停，请重新检测设备。";}
+   }catch(Exception){monitor.Stop();Label("Status").Text=Lang.T("Changed");}
    finally{polling=false;}
   };
   win.Closed+=delegate{monitor.Stop();};
@@ -264,9 +265,9 @@ partial class App {
   return parts.FirstOrDefault(p=>Eligible(p)&&FindMount(p)==null&&!attempted.Contains(p.Id)&&VolumeOptions.Enabled(p.Id));
  }
  async Task TryAuto(List<Partition> parts){
-  if(busy||quitting||Candidate(parts)==null)return;
+  if(busy||quitting||dialog!=null||Candidate(parts)==null)return;
   int before=mounts.Count,failed=0;
-  await Run("正在自动挂载…",async ()=>{
+  await Run(Lang.T("Busy"),async ()=>{
    detected=parts;
    Partition p;
    while((p=Candidate(parts))!=null){
@@ -289,14 +290,8 @@ partial class App {
    }
    UpdateSidebar();
    RefreshLetters();
-   Label("Status").Text="已自动挂载 "+(mounts.Count-before)+" 个盘符"+(failed>0?"，"+failed+" 个未完成，请选择相应分区手动挂载。":"。");
+   Label("Status").Text=T("Auto")+": "+(mounts.Count-before)+(failed>0?"   ·   "+T("Failed")+": "+failed+"   "+T("Manual"):"");
   });
   if(!win.IsVisible&&tray!=null)tray.ShowBalloonTip(4000,"MacPort",Label("Status").Text,System.Windows.Forms.ToolTipIcon.Info);
  }
 }
-
-
-
-
-
-

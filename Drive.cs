@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -37,7 +37,7 @@ class MacDrive:FileSystemBase,IDisposable {
    if(!cache.TryGetValue(dir.Id,out items)){
     items=b.List(dir.Id).OrderBy(x=>x.Name,StringComparer.OrdinalIgnoreCase).ToList();
     if(items.Any(x=>x.Name==""||x.Name=="."||x.Name==".."||x.Name.Length>255||x.Name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars())>=0)||items.Select(x=>x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=items.Count)
-      throw new System.IO.IOException("目录存在 Windows 不兼容或重名的文件");
+      throw new System.IO.IOException(Lang.T("Conflict"));
     cache.Add(dir.Id,items);
    }
    return items;
@@ -55,7 +55,7 @@ class MacDrive:FileSystemBase,IDisposable {
   List(root);
   host=new FileSystemHost(this);
   int result=host.Mount(point,null,true,0);
-  if(result<0){host.Dispose();host=null;throw new System.IO.IOException("挂载失败 "+result.ToString("X8"));}
+  if(result<0){host.Dispose();host=null;throw new System.IO.IOException(Lang.T("Failed")+" · "+result.ToString("X8"));}
  }
  public void Dispose(){if(host!=null){host.Unmount();host.Dispose();host=null;}}
  public override int Init(object o){

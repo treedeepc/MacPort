@@ -6,7 +6,7 @@ case "$1" in
  *) echo "Usage: bash native.sh x86|x64"; exit 1;;
 esac
 export PATH="/var/tmp/$tools/usr/bin:$PATH"
-root=$PWD/MacPort-0.5.2/$1
+root=$PWD/MacPort-0.6.0/$1
 mkdir -p "$root"
 work=$(mktemp -d)
 cp -r third_party/apfs-fuse/{ApfsLib,Crypto} "$work/"

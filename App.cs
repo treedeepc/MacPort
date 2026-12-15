@@ -12,7 +12,10 @@ using Microsoft.Win32;
 using System.Windows.Media.Imaging;
 
 class Partition {
- public string Path,Name,Id;
+ public string Path,Id,FormatName;
+ public object DiskNumber,PartitionNumber;
+ string label;
+ public string Name{get{return FormatName==null?label:FormatName+"   ·   "+Lang.T("Disk",DiskNumber,PartitionNumber);}set{label=value;}}
  public long Start,Length;
  public static string Format(string type){
   return type=="7C3457EF-0000-11AA-AA11-00306543ECAC"?"APFS":type=="48465300-0000-11AA-AA11-00306543ECAC"?"HFS+":null;
@@ -31,7 +34,7 @@ class Partition {
     string type=Convert.ToString(p["GptType"]).Trim('{','}').ToUpperInvariant();
     string fs=Format(type);
     if(fs==null)continue;
-    list.Add(new Partition{Path=@"\\.\PhysicalDrive"+n,Id=disk["UniqueId"]+"|"+p["Guid"],Start=Convert.ToInt64(p["Offset"]),Length=Convert.ToInt64(p["Size"]),Name=fs+"   ·   磁盘 "+n+" / 分区 "+p["PartitionNumber"]});
+    list.Add(new Partition{Path=@"\\.\PhysicalDrive"+n,Id=disk["UniqueId"]+"|"+p["Guid"],Start=Convert.ToInt64(p["Offset"]),Length=Convert.ToInt64(p["Size"]),FormatName=fs,DiskNumber=n,PartitionNumber=p["PartitionNumber"]});
    }
   }
   return list;
@@ -44,7 +47,7 @@ partial class App {
  TextBlock Label(string key){return Get<TextBlock>(key);}
  ListView Files{get{return Get<ListView>("Files");}}
  bool busy;
- static readonly SolidColorBrush ErrorColor=new SolidColorBrush(Color.FromRgb(191,32,45));
+ SolidColorBrush ErrorColor=new SolidColorBrush(Color.FromRgb(191,32,45));
  void ClearError(){
   if(Secret.Tag!=null){
    Secret.Tag=null;
@@ -52,9 +55,9 @@ partial class App {
   }
   var status=Label("Status");
   if(status.Foreground==ErrorColor){
-   status.Foreground=new SolidColorBrush(Color.FromRgb(51,90,112));
+   status.SetResourceReference(TextBlock.ForegroundProperty,"Text");
    status.FontWeight=FontWeights.Normal;
-   status.Text="请输入密码后点击「解锁并挂载」。";
+   status.Text=Lang.T("Enter");
   }
  }
  async Task Run(string message,Func<Task> action){
@@ -64,7 +67,7 @@ partial class App {
   catch(Exception ex){
    if(ex is PasswordError){Secret.Tag="Error";Label("PasswordTitle").Foreground=ErrorColor;}
    Label("Status").Foreground=ErrorColor;Label("Status").FontWeight=FontWeights.SemiBold;
-   Label("Status").Text="操作失败 · "+(ex is DllNotFoundException?"缺少读取组件，请重新安装 MacPort。":ex is System.ComponentModel.Win32Exception && ((System.ComponentModel.Win32Exception)ex).NativeErrorCode==5?"访问被拒绝。读取真实硬盘时，请右键以管理员身份运行。":ex.Message);}
+   Label("Status").Text=Lang.T("Failed")+" · "+(ex is DllNotFoundException?Lang.T("Missing"):ex is System.ComponentModel.Win32Exception && ((System.ComponentModel.Win32Exception)ex).NativeErrorCode==5?Lang.T("Access"):ex.Message);}
   finally{busy=false;RefreshTray();((UIElement)win.Content).IsEnabled=true;if(Secret.Tag!=null&&win.IsVisible)Secret.Focus();}
  }
  sealed class Session {
@@ -110,7 +113,7 @@ partial class App {
      session.Start(part.Path,part.Start,part.Length);return;
     }
 #endif
-    if(part.Id!=null&&!Partition.Scan().Any(x=>x.Id==part.Id&&x.Path==part.Path&&x.Length==part.Length&&x.Start==part.Start))throw new IOException("分区已变更，请重新检测");
+    if(part.Id!=null&&!Partition.Scan().Any(x=>x.Id==part.Id&&x.Path==part.Path&&x.Length==part.Length&&x.Start==part.Start))throw new IOException(Lang.T("Changed"));
     session.Start(part.Path,part.Start,part.Length,part.Id==null?null:part);
    });
    return new Session{Source=session,Part=part,Options=Eligible(part)&&session.VolumeId!=Guid.Empty?new VolumeOptions(part.Id,session.VolumeId):null};
@@ -124,28 +127,28 @@ partial class App {
  void ShowSession(){
   var part=current;
   Get<StackPanel>("MountActions").Visibility=Visibility.Visible;
-  Label("Title").Text=bridge.Name;Label("Details").Text=part.Name+"    /    APFS    /    "+Entry.Format(part.Length);
+  Label("Title").Text=bridge.Name;Compose(Label("Details"),part.Name,"    /    ",Latin("APFS"),"    /    ",Latin(Entry.Format(part.Length)));
   Get<StackPanel>("Empty").Visibility=Visibility.Collapsed;
   Get<StackPanel>("MountPanel").Visibility=Visibility.Visible;
   Get<StackPanel>("Controls").Visibility=Visibility.Visible;
   Get<StackPanel>("Mounted").Visibility=Visibility.Collapsed;
   Get<StackPanel>("UnlockPanel").Visibility=bridge.Locked?Visibility.Visible:Visibility.Collapsed;
-  Label("State").Text="尚未挂载";Label("Encryption").Text=bridge.Locked?"已加密  ·  需要解锁":"未加密";
-  Label("Capacity").Text="已分配 "+Entry.Format(bridge.Allocated)+"    /    容器容量 "+Entry.Format(bridge.Capacity);
+  Label("State").Text=Lang.T("Idle");Label("Encryption").Text=bridge.Locked?Lang.T("Locked"):Lang.T("Plain");
+  Compose(Label("Capacity"),T("Used")+" ",Latin(Entry.Format(bridge.Allocated)),"    /    "+T("Capacity")+" ",Latin(Entry.Format(bridge.Capacity)));
   Get<ProgressBar>("Space").Value=100.0*bridge.Allocated/bridge.Capacity;
   if(drive!=null){ShowMounted();return;}
   var free=Available();
   Letters.ItemsSource=free;Letters.SelectedIndex=0;
-  Btn("Mount").Content=bridge.Locked?"解锁并挂载":"只读挂载";
+  Btn("Mount").Content=bridge.Locked?Lang.T("Unlock"):Lang.T("Mount");
   RefreshOptions();
-  Label("Status").Text=options==null?"请选择一个可用盘符。":options.Auto?"已开启自动挂载，Windows 仍可能请求设备访问权限。":"成功挂载后保存所选设置。自动挂载仅在 MacPort 运行时生效。";
+  Label("Status").Text=options==null?Lang.T("Pick"):options.Auto?Lang.T("AutoHelp"):Lang.T("SaveHelp");
  }
  async Task Mount(){
-  if(drive!=null||FindMount(current)!=null)throw new IOException("此分区已挂载。");
+  if(drive!=null||FindMount(current)!=null)throw new IOException(Lang.T("Mounted"));
   selected.Point=Letters.SelectedItem as string;
   if(point==null||!Available().Contains(point)){
    Letters.ItemsSource=Available();Letters.SelectedIndex=0;
-   throw new IOException("请选择可用盘符");
+   throw new IOException(Lang.T("Pick"));
   }
   var pass=PasswordBytes(Secret);
   bool fromSaved=bridge.Locked&&pass.Length==0&&options!=null&&options.Saved;
@@ -156,7 +159,7 @@ partial class App {
   Exception failure=null;
   try{
    if(fromSaved)pass=options.Read();
-   if(bridge.Locked&&pass.Length==0)throw new PasswordError("请输入 APFS 密码。");
+   if(bridge.Locked&&pass.Length==0)throw new PasswordError(Lang.T("Enter"));
    if(remember)encrypted=options.Seal(pass);
    started=true;
    await Task.Run(()=>{
@@ -164,34 +167,34 @@ partial class App {
     selected.Attach();
    });
   }catch(System.Security.Cryptography.CryptographicException){
-   throw new PasswordError("无法读取本机凭据，请点击「清除保存密码」后重新输入。");
+   throw new PasswordError(Lang.T("Credential"));
   }catch(Exception ex){failure=ex;}
   finally{Array.Clear(pass,0,pass.Length);}
   if(failure!=null){
-   if(failure is PasswordError&&fromSaved)throw new PasswordError("已保存的密码无法解锁此卷，请重新输入或点击「清除保存密码」。");
+   if(failure is PasswordError&&fromSaved)throw new PasswordError(Lang.T("Credential"));
    if(!started||failure is PasswordError)throw failure;
 
    await Release();
-   if(fromSaved&&!unlocked)throw new IOException("已停止自动尝试。请重新选择分区，输入密码或点击「清除保存密码」。");
-   throw new IOException("挂载失败，请重新选择分区并核对密码、盘符。"+failure.Message);
+   if(fromSaved&&!unlocked)throw new IOException(Lang.T("Credential"));
+   throw new IOException(failure.Message,failure);
   }
   mounts.Add(selected);
   ShowMounted();
   if(options!=null){
    try{options.Save(auto,point,encrypted);}
-   catch(Exception){Label("Status").Text="已挂载，但未能保存密码或自动挂载设置。";}
+   catch(Exception){Label("Status").Text=Lang.T("SaveError");}
    RefreshOptions();
   }
  }
  void ShowMounted(){
-  Label("State").Text=point+"   已挂载";
-  Label("Encryption").Text=bridge.Locked?"已解锁  ·  只读":"只读";
+  Compose(Label("State"),Latin(point),"   "+T("Mounted"));
+  Label("Encryption").Text=bridge.Locked?T("Unlocked")+" · "+T("ReadOnly"):Lang.T("ReadOnly");
   Get<StackPanel>("Controls").Visibility=Visibility.Collapsed;
   Get<StackPanel>("MountActions").Visibility=Visibility.Collapsed;
   Get<StackPanel>("Mounted").Visibility=Visibility.Visible;
   UpdateSidebar();
   RefreshOptions();
-  Label("Status").Text="关闭窗口后继续在托盘运行。拔盘前请先卸载盘符。";
+  Label("Status").Text=Lang.T("Keep");
  }
  // Changing the detail page only disposes unmounted readers.
  async Task Release(){
@@ -200,12 +203,12 @@ partial class App {
   if(previous.Source!=null&&!mounts.Contains(previous))await Task.Run(()=>previous.Drop());
   var old=vol;vol=null;Files.ItemsSource=null;
   Get<DockPanel>("Browser").Visibility=Visibility.Collapsed;Get<StackPanel>("Empty").Visibility=Visibility.Visible;
-  Label("Title").Text="文件浏览";Label("Details").Text="从 Mac 移动硬盘复制文件到 Windows";
+  Label("Title").Text=Lang.T("Browser");Label("Details").Text=Lang.T("Intro");
   if(old!=null)await Task.Run(()=>old.Dispose());
  }
  async Task Eject(Session m){
   if(!mounts.Contains(m))return;
-  if(!m.Drive.PrepareUpgrade())throw new IOException(m.Point+" 仍有文件打开，请关闭后重试。");
+  if(!m.Drive.PrepareUpgrade())throw new IOException(Lang.Ltr(m.Point)+" "+Lang.T("InUse"));
   try{await Task.Run(()=>m.Drop());}
   catch{
    if(m.Drive!=null){m.Drive.CancelUpgrade();throw;}
@@ -214,7 +217,7 @@ partial class App {
   if(m==selected){selected=new Session();await Release();}
   UpdateSidebar();
   RefreshLetters();
-  Label("Status").Text="已卸载 "+m.Point+"   ·   还有 "+mounts.Count+" 个挂载盘符";
+  Label("Status").Text=T("Unmounted")+" "+Lang.Ltr(m.Point)+"   ·   "+T("Mounted")+": "+mounts.Count;
  }
  void RefreshLetters(){
   if(bridge==null||drive!=null)return;
@@ -224,9 +227,9 @@ partial class App {
  async Task EjectAll(){
   var targets=mounts.ToArray();
   try{
-   foreach(var m in targets)if(!m.Drive.PrepareUpgrade())throw new IOException(m.Point+" 仍有文件打开，请关闭后重试。");
+   foreach(var m in targets)if(!m.Drive.PrepareUpgrade())throw new IOException(Lang.Ltr(m.Point)+" "+Lang.T("InUse"));
    foreach(var m in targets)await Eject(m);
-   Label("Status").Text="已卸载全部 MacPort 盘符。";
+   Label("Status").Text=Lang.T("Unmounted");
   }finally{foreach(var m in mounts)m.Drive.CancelUpgrade();}
  }
  async Task Scan(){
@@ -237,20 +240,22 @@ partial class App {
   detected=parts;
   attempted.RemoveWhere(id=>!parts.Any(p=>p.Id==id));
   UpdateSidebar();
-  Label("Prompt").Text=parts.Count==0&&mounts.Count==0?"连接 Mac 移动硬盘":"选择左侧的分区";
-  Label("Status").Text="检测到 "+parts.Count+" 个支持的分区   ·   已挂载 "+mounts.Count+" 个盘符";
+  Label("Prompt").Text=parts.Count==0&&mounts.Count==0?Lang.T("Connect"):Lang.T("Select");
+  Label("Status").Text=Counts();
  }
  void UpdateSidebar(){
   var panel=Get<StackPanel>("Devices");panel.Children.Clear();
   var parts=mounts.OrderBy(m=>m.Point).Select(m=>m.Part).Concat(detected.Where(p=>FindMount(p)==null)).ToList();
-  if(parts.Count==0)panel.Children.Add(new TextBlock{Text="未检测到支持的分区",Foreground=Brushes.LightSteelBlue,FontSize=13});
+  if(parts.Count==0)panel.Children.Add(new TextBlock{Text=Lang.T("None"),Foreground=Brushes.LightSteelBlue,FontSize=13});
   foreach(var part in parts){
    var m=FindMount(part);
-   var text=m==null?part.Name+"\n"+Entry.Format(part.Length):m.Point+"   "+m.Source.Name+"\n已挂载   ·   "+Entry.Format(part.Length);
+   var text=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
+   if(m==null)Compose(text,part.Name+"\n",Latin(Entry.Format(part.Length)));
+   else Compose(text,Latin(m.Point),"   "+m.Source.Name+"\n"+T("Mounted")+"   ·   ",Latin(Entry.Format(part.Length)));
    var b=new Button{Content=text,Template=(ControlTemplate)win.FindResource("PartitionButton"),Tag=m==null?null:"Mounted",
     ToolTip=m==null?part.Name:m.Point+"   "+m.Source.Name+"\n"+part.Name,FontSize=13,Margin=new Thickness(0,3,0,4),
     Background=new SolidColorBrush(m==selected?Color.FromRgb(9,111,106):Color.FromRgb(32,73,92)),Foreground=Brushes.White};
-   b.Click+=async delegate{await Run("正在读取分区…",()=>Open(part));};panel.Children.Add(b);
+   b.Click+=async delegate{await Run(Lang.T("Busy"),()=>Open(part));};panel.Children.Add(b);
   }
  }
  async Task Open(Partition part){
@@ -260,31 +265,32 @@ partial class App {
   var next=new Volume();
   await Task.Run(()=>{
    try{
-    if(part.Id!=null && !Partition.Scan().Any(x=>x.Id==part.Id&&x.Path==part.Path&&x.Length==part.Length&&x.Start==part.Start))throw new IOException("设备已变化，请重新检测");
+    if(part.Id!=null && !Partition.Scan().Any(x=>x.Id==part.Id&&x.Path==part.Path&&x.Length==part.Length&&x.Start==part.Start))throw new IOException(Lang.T("Changed"));
     next.Load(part.Path,part.Start,part.Length);
    }catch{next.Dispose();throw;}
   });
-  vol=next;
+  vol=next;filePart=part;
   Label("Title").Text=part.Name;
-  Label("Details").Text=(vol.Format=="HFS"?"HFS+":vol.Format)+"    /    "+Entry.Format(part.Length)+"    /    "+vol.Items.Count+" 项";
+  FileDetails();
   Get<StackPanel>("Empty").Visibility=Visibility.Collapsed;Get<DockPanel>("Browser").Visibility=Visibility.Visible;
   Show("");
  }
+ void FileDetails(){Compose(Label("Details"),Latin(vol.Format=="HFS"?"HFS+":vol.Format),"    /    ",Latin(Entry.Format(filePart.Length)),"    /    "+T("Items")+": "+vol.Items.Count);}
  static string Parent(string name){int i=name.LastIndexOf('\\');return i<0?"":name.Substring(0,i);}
  void Show(string dir){
   folder=dir;Label("Location").Text="/"+dir.Replace('\\','/');Btn("Up").IsEnabled=dir!="";
   var entries=vol.Items.Where(x=>Parent(x.Full)==dir).OrderByDescending(x=>x.Dir).ThenBy(x=>x.Name).ToList();
   Files.ItemsSource=entries;Btn("Export").IsEnabled=false;
-  Label("Status").Text=entries.Count==0?"此目录没有可显示的项目":entries.Count+" 项   ·   双击文件夹打开，选中文件后复制到电脑";
+  Label("Status").Text=T("Items")+": "+entries.Count+"   ·   "+T("Export");
  }
  async Task Export(){
   var e=Files.SelectedItem as Entry;if(e==null||e.Dir)return;
   string name=String.Concat(e.Name.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c)).TrimEnd(' ','.');
-  var dialog=new SaveFileDialog{FileName=name,Title="复制到 Windows · 请使用新文件名",OverwritePrompt=false,AddExtension=false};
+  var dialog=new SaveFileDialog{FileName=name,Title=Lang.T("Export"),OverwritePrompt=false,AddExtension=false};
   if(dialog.ShowDialog(win)!=true)return;
-  await Run("正在复制，请保持硬盘连接…",async ()=>{
-   if(File.Exists(dialog.FileName))throw new IOException("文件已存在，请换一个文件名。");
-   await Task.Run(()=>vol.Copy(e,dialog.FileName));Label("Status").Text="已复制到 "+dialog.FileName;
+  await Run(Lang.T("Copying"),async ()=>{
+   if(File.Exists(dialog.FileName))throw new IOException(Lang.T("Exists"));
+   await Task.Run(()=>vol.Copy(e,dialog.FileName));Compose(Label("Status"),Lang.T("Copied")+" ",Latin(dialog.FileName));
   });
  }
  async Task Image(string path){
@@ -299,9 +305,10 @@ partial class App {
   }
   Secret.PasswordChanged+=delegate{if(Secret.Tag!=null)ClearError();RefreshPasswordMask();};
   if(!Environment.Is64BitProcess)Btn("About").Content=Btn("About").Content.ToString().Replace("x64","x86");
-  InitOptions();
+  InitAppearance();InitOptions();
   Btn("About").Click+=delegate{
-   var box=new Window{Title="关于 MacPort",Owner=win,Icon=win.Icon,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,SizeToContent=SizeToContent.WidthAndHeight,FontFamily=win.FontFamily,Background=Brushes.White,Foreground=win.Foreground};
+   if(dialog!=null){dialog.Activate();return;}
+   var box=NewDialog(T("About"));
    var panel=new StackPanel{Margin=new Thickness(28,22,28,22)};
    panel.Children.Add(new TextBlock{Text="MacPort",FontSize=23,FontWeight=FontWeights.Bold});
    panel.Children.Add(new TextBlock{Text="TreeDeep   ·   "+Btn("About").Content.ToString(),Margin=new Thickness(0,4,0,18)});
@@ -309,23 +316,23 @@ partial class App {
    panel.Children.Add(new TextBlock{Text="WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos",Margin=new Thickness(0,16,0,6)});
    var link=new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("https://github.com/winfsp/winfsp"));
    link.Click+=delegate{System.Diagnostics.Process.Start("https://github.com/winfsp/winfsp");};
-   var line=new TextBlock();line.Inlines.Add(link);panel.Children.Add(line);
-   var close=new Button{Content="关闭",IsCancel=true,IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,24,0,0),Padding=new Thickness(22,6,22,6)};
+   link.Foreground=(Brush)win.Resources["Accent"];var line=new TextBlock();line.Inlines.Add(link);panel.Children.Add(line);
+   var close=new Button{Background=(Brush)win.Resources["Soft"],Content=Lang.T("Close"),IsCancel=true,IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,24,0,0),Padding=new Thickness(22,6,22,6)};
    close.Click+=delegate{box.Close();};panel.Children.Add(close);
-   box.Content=panel;box.ShowDialog();
+   box.Content=panel;Modal(box);
   };
 
-  Btn("Scan").Click+=async delegate{await Run("正在检测设备…",Scan);};
+  Btn("Scan").Click+=async delegate{await Run(Lang.T("Busy"),Scan);};
   Btn("Image").Click+=async delegate{
-   var d=new OpenFileDialog{Filter="分区镜像|*.img;*.hfs;*.hfsx;*.apfs;*.raw;*.bin|所有文件|*.*"};
-   if(d.ShowDialog(win)==true)await Run("正在读取目录…",()=>Image(d.FileName));
+   var d=new OpenFileDialog{Filter=T("Image")+"|*.img;*.hfs;*.hfsx;*.apfs;*.raw;*.bin|"+T("AllFiles")+"|*.*"};
+   if(d.ShowDialog(win)==true)await Run(Lang.T("Busy"),()=>Image(d.FileName));
   };
   Files.SelectionChanged+=delegate{var e=Files.SelectedItem as Entry;Btn("Export").IsEnabled=e!=null&&!e.Dir;};
   Files.MouseDoubleClick+=delegate{var e=Files.SelectedItem as Entry;if(e!=null&&e.Dir)Show(e.Full);};
   Btn("Up").Click+=delegate{Show(Parent(folder));};
   Btn("Export").Click+=async delegate{await Export();};
-  Btn("Mount").Click+=async delegate{await Run("正在打开卷，请保持连接…",Mount);};
-  Btn("Eject").Click+=async delegate{await Run("正在卸载…",()=>Eject(selected));};
+  Btn("Mount").Click+=async delegate{await Run(Lang.T("Busy"),Mount);};
+  Btn("Eject").Click+=async delegate{await Run(Lang.T("Busy"),()=>Eject(selected));};
   Btn("Browse").Click+=delegate{Browse(selected);};
   win.Closed+=delegate{
    foreach(var m in mounts.Concat(new[]{selected}).Distinct())try{m.Drop();}catch(Exception){}
@@ -411,13 +418,3 @@ partial class App {
   RunDesktop(args);
  }
 }
-
-
-
-
-
-
-
-
-
-
